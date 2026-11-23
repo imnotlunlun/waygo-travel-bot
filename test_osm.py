@@ -1,7 +1,7 @@
 import requests
 
 # Overpass API endpoint
-OVERPASS_URL = "https://overpass.nchc.org.tw/api/interpreter"
+OVERPASS_URL = "https://z.overpass-api.de/api/interpreter"
 
 # Small query to test API connectivity
 query = """

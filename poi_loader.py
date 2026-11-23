@@ -6,9 +6,14 @@ from pathlib import Path
 DATA_FILE = Path(__file__).resolve().parent / "data" / "tamsui_osm.geojson"
 
 
-def load_pois():
-    # Read GeoJSON data
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
+def load_pois(data_file=None):
+    """Load attractions from a GeoJSON file."""
+
+    if data_file is None:
+        data_file = DATA_FILE
+
+    # Read GeoJSON data.
+    with open(data_file, "r", encoding="utf-8") as file:
         data = json.load(file)
 
     pois = []

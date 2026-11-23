@@ -18,10 +18,10 @@ if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is not configured.")
 
 
-def import_pois():
-    """Import cleaned attractions into the WAYGO database."""
+def import_pois(data_file=None):
+    """Import attractions from a selected GeoJSON file."""
 
-    pois = load_pois()
+    pois = load_pois(data_file)
 
     print(f"Loaded {len(pois)} attractions from GeoJSON.")
 

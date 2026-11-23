@@ -1,0 +1,813 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-11-03T14:30:51Z",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "way/75606910",
+      "properties": {
+        "@id": "way/75606910",
+        "bicycle": "no",
+        "bridge": "yes",
+        "foot": "yes",
+        "highway": "footway",
+        "layer": "1",
+        "name": "情人橋",
+        "name:en": "Lover's Bridge",
+        "name:zh": "情人橋",
+        "surface": "paving_stones",
+        "tourism": "attraction",
+        "wheelchair": "no",
+        "wikidata": "Q11073257",
+        "wikipedia": "zh:情人橋",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4108054,
+          25.1831017
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/99806368",
+      "properties": {
+        "@id": "way/99806368",
+        "alt_name": "八里渡船頭老街",
+        "highway": "residential",
+        "name": "渡船頭街",
+        "name:en": "Duchuantou Street",
+        "name:zh": "渡船頭街",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4347858,
+          25.158523
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/234857953",
+      "properties": {
+        "@id": "way/234857953",
+        "landuse": "grass",
+        "name": "書卷廣場",
+        "tourism": "attraction",
+        "wheelchair": "limited",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4505795,
+          25.1754288
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/265626665",
+      "properties": {
+        "@id": "way/265626665",
+        "highway": "footway",
+        "name": "教堂路",
+        "name:en": "Church Walk",
+        "name:zh": "教堂路",
+        "opening_hours": "24/7",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.438269,
+          25.1717053
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/272742729",
+      "properties": {
+        "@id": "way/272742729",
+        "building": "yes",
+        "name": "牧師樓",
+        "name:en": "The Residence of Reverends",
+        "name:zh": "牧師樓",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.434546,
+          25.175088
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/272742730",
+      "properties": {
+        "@id": "way/272742730",
+        "building": "yes",
+        "name": "姑娘樓",
+        "name:en": "The Residence of Misses",
+        "name:zh": "姑娘樓",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.434923,
+          25.1749307
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290484474",
+      "properties": {
+        "@id": "way/290484474",
+        "building": "yes",
+        "historic": "yes",
+        "name": "淡水紅樓",
+        "tourism": "attraction",
+        "wikidata": "Q11152321",
+        "wikipedia": "zh:淡水紅樓",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4393926,
+          25.1712034
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290499654",
+      "properties": {
+        "@id": "way/290499654",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "新北市淡水區文化里004鄰中正路28巷1號",
+        "addr:hamlet": "文化里",
+        "addr:housenumber": "1",
+        "addr:neighbourhood": "004",
+        "addr:street": "中正路28巷",
+        "building": "yes",
+        "historic": "yes",
+        "name": "前清英國領事官邸",
+        "name:en": "Former British Consulate Residence",
+        "name:zh": "前清英國領事官邸",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4334637,
+          25.1753616
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290506100",
+      "properties": {
+        "@id": "way/290506100",
+        "alt_name": "前清淡水關稅務司官邸",
+        "building": "house",
+        "historic": "yes",
+        "name": "小白宮",
+        "name:en": "Tamsui Customs Officers' Residence",
+        "name:zh": "小白宮",
+        "toilets:wheelchair": "yes",
+        "tourism": "attraction",
+        "wheelchair": "yes",
+        "wikidata": "Q10898933",
+        "wikipedia": "zh:前清淡水關稅務司官邸",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.436234,
+          25.1741213
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290506862",
+      "properties": {
+        "@id": "way/290506862",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區鄧公路15號",
+        "addr:housenumber": "15",
+        "addr:postcode": "251",
+        "addr:street": "鄧公路",
+        "alt_name": "鄧公廟",
+        "amenity": "place_of_worship",
+        "building": "temple",
+        "historic": "yes",
+        "name": "淡水鄞山寺(汀州會館)",
+        "name:en": "Yinshan Temple",
+        "name:zh": "淡水鄞山寺",
+        "name:zh-Hant": "淡水鄞山寺",
+        "religion": "buddhist",
+        "tourism": "attraction",
+        "wikidata": "Q15943112",
+        "wikipedia": "zh:鄞山寺",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4485557,
+          25.1691663
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/291464377",
+      "properties": {
+        "@id": "way/291464377",
+        "man_made": "tower",
+        "name": "情人塔",
+        "name:en": "Lover's Tower",
+        "name:zh": "情人塔",
+        "tourism": "attraction",
+        "tower:type": "observation",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4161013,
+          25.1817486
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/292035325",
+      "properties": {
+        "@id": "way/292035325",
+        "building": "yes",
+        "historic": "fort",
+        "name": "滬尾砲台",
+        "name:en": "The Hobe Fort",
+        "name:zh": "滬尾砲台",
+        "opening_hours": "Mo-Su 09:00-16:00",
+        "tourism": "attraction",
+        "wikidata": "Q5875008",
+        "wikipedia": "zh:滬尾砲台",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.429317,
+          25.1793758
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/292056791",
+      "properties": {
+        "@id": "way/292056791",
+        "building": "house",
+        "historic": "yes",
+        "name": "木下靜涯故居",
+        "name:en": "Red Castle",
+        "name:zh": "木下靜涯故居",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.439324,
+          25.1714817
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/292265326",
+      "properties": {
+        "@id": "way/292265326",
+        "building": "yes",
+        "name": "2500噸油槽遺址",
+        "name:en": "2500T Oil Tank Ruin",
+        "name:zh": "2500噸油槽遺址",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.44761,
+          25.1656834
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/293966864",
+      "properties": {
+        "@id": "way/293966864",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區馬偕街8號",
+        "addr:housenumber": "8",
+        "addr:postcode": "251",
+        "addr:street": "馬偕街",
+        "alt_name": "淡水教會",
+        "amenity": "place_of_worship",
+        "building": "church",
+        "historic": "yes",
+        "name": "淡水禮拜堂",
+        "name:en": "Tamsui Church",
+        "name:zh": "淡水禮拜堂",
+        "religion": "christian",
+        "source": "直轄市定古蹟",
+        "tourism": "attraction",
+        "wikidata": "Q11152318",
+        "wikipedia": "zh:淡水禮拜堂",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4385028,
+          25.1720178
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/293967705",
+      "properties": {
+        "@id": "way/293967705",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區馬偕街6號",
+        "addr:housenumber": "6",
+        "addr:postcode": "251",
+        "addr:street": "馬偕街",
+        "building": "yes",
+        "historic": "yes",
+        "name": "滬尾偕醫館",
+        "name:en": "Hobe Mackay Hospital",
+        "name:zh": "滬尾偕醫館",
+        "source": "直轄市定古蹟",
+        "tourism": "attraction",
+        "wikidata": "Q16929085",
+        "wikipedia": "zh:滬尾偕醫館",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.438552,
+          25.1718275
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/299785381",
+      "properties": {
+        "@id": "way/299785381",
+        "alt_name": "第一檢查場",
+        "building": "yes",
+        "height": "12",
+        "historic": "yes",
+        "name": "得忌利士洋行",
+        "name:en": "Douglas Lapraik & Co.",
+        "name:zh": "得忌利士洋行",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4369767,
+          25.1726697
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/532856497",
+      "properties": {
+        "@id": "way/532856497",
+        "alt_name": "淡水老街",
+        "alt_name:en": "Tamsui Old Street",
+        "alt_name:zh": "淡水老街",
+        "highway": "living_street",
+        "lit": "yes",
+        "name": "中正路",
+        "name:en": "Zhongzheng Road",
+        "name:zh": "中正路",
+        "oneway": "yes",
+        "oneway:bicycle": "no",
+        "oneway:motorcycle": "no",
+        "surface": "asphalt",
+        "tourism": "attraction",
+        "tourist_bus": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4376732,
+          25.1716976
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/730667168",
+      "properties": {
+        "@id": "way/730667168",
+        "building": "house",
+        "historic": "building",
+        "name": "淡水街長故居",
+        "name:en": "Former Residence of Tamsui Township Head Tada Eikichi",
+        "name:zh": "淡水街長故居",
+        "opening_hours": "Mo-Su 09:30-18:00",
+        "phone": "+886 2 2620 5092",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4373159,
+          25.1733144
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1083817471",
+      "properties": {
+        "@id": "way/1083817471",
+        "bicycle": "no",
+        "bridge": "yes",
+        "handrail": "yes",
+        "highway": "steps",
+        "incline": "up",
+        "layer": "1",
+        "name": "情人橋",
+        "name:en": "Lover's Bridge",
+        "name:zh": "情人橋",
+        "ramp": "no",
+        "surface": "paving_stones",
+        "tourism": "attraction",
+        "wheelchair": "no",
+        "wikidata": "Q11073257",
+        "wikipedia": "zh:情人橋",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4106729,
+          25.1823869
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1210422575",
+      "properties": {
+        "@id": "way/1210422575",
+        "alt_name": "淡水老街",
+        "alt_name:en": "Tamsui Old Street",
+        "alt_name:zh": "淡水老街",
+        "highway": "living_street",
+        "name": "中正路",
+        "name:en": "Zhongzheng Road",
+        "name:zh": "中正路",
+        "oneway": "yes",
+        "oneway:bicycle": "no",
+        "oneway:motorcycle": "no",
+        "surface": "asphalt",
+        "tourism": "attraction",
+        "tourist_bus": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4429712,
+          25.1695341
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1210422576",
+      "properties": {
+        "@id": "way/1210422576",
+        "alt_name": "淡水老街",
+        "alt_name:en": "Tamsui Old Street",
+        "alt_name:zh": "淡水老街",
+        "highway": "living_street",
+        "name": "中正路",
+        "name:en": "Zhongzheng Road",
+        "name:zh": "中正路",
+        "oneway": "yes",
+        "oneway:bicycle": "no",
+        "oneway:motorcycle": "no",
+        "tourism": "attraction",
+        "tourist_bus": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4410383,
+          25.169868
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1456145428",
+      "properties": {
+        "@id": "way/1456145428",
+        "building": "yes",
+        "description": "Shi Family Mansion Compound",
+        "name:en": "Shih's Old Residence",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4415185,
+          25.1699518
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2912238299",
+      "properties": {
+        "@id": "node/2912238299",
+        "name": "殼牌故事館",
+        "name:en": "Shell Story House",
+        "name:zh": "殼牌故事館",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4462357,
+          25.1658559
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2932216201",
+      "properties": {
+        "@id": "node/2932216201",
+        "addr:street": "中正路",
+        "name": "BK20蒸汽火車",
+        "toilets:wheelchair": "no",
+        "tourism": "attraction",
+        "wheelchair": "limited",
+        "wheelchair:description": "適合輪椅"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4438341,
+          25.1690716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2945202593",
+      "properties": {
+        "@id": "node/2945202593",
+        "name": "滬尾櫻花大道",
+        "name:en": "Huwei Cherry Blossom Path",
+        "name:zh": "滬尾櫻花大道",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4614602,
+          25.1687991
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2945234685",
+      "properties": {
+        "@id": "node/2945234685",
+        "name": "百年楓香",
+        "name:en": "Hundred Years Formosan Sweetgum",
+        "name:zh": "百年楓香",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.478136,
+          25.1682146
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3067815333",
+      "properties": {
+        "@id": "node/3067815333",
+        "name": "媽祖石",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4397405,
+          25.1701123
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3910208157",
+      "properties": {
+        "@id": "node/3910208157",
+        "name": "德義蔘藥行",
+        "tourism": "attraction",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4432098,
+          25.1697052
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4797813522",
+      "properties": {
+        "@id": "node/4797813522",
+        "name:en": "Oxford College",
+        "start_date": "1882",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.434732,
+          25.1758681
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4797813623",
+      "properties": {
+        "@id": "node/4797813623",
+        "name:en": "Tamsui Music Box",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4384193,
+          25.1715775
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4797813624",
+      "properties": {
+        "@id": "node/4797813624",
+        "name:en": "Missionary House",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4354504,
+          25.1746726
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4804799625",
+      "properties": {
+        "@id": "node/4804799625",
+        "name:en": "Taiwan Golf Club",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4302904,
+          25.1792997
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/7342610485",
+      "properties": {
+        "@id": "node/7342610485",
+        "name": "龍蝦嶼",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4334571,
+          25.214844
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9932019806",
+      "properties": {
+        "@id": "node/9932019806",
+        "name": "可跟輕軌車合拍",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4199906,
+          25.1897739
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9932076618",
+      "properties": {
+        "@id": "node/9932076618",
+        "name": "清法戰爭砲台遺跡解說",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4229022,
+          25.1784519
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9933558358",
+      "properties": {
+        "@id": "node/9933558358",
+        "name": "紅灘風箏滑翔翼基地",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4103085,
+          25.1653749
+        ]
+      }
+    }
+  ]
+}

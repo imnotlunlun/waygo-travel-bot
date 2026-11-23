@@ -3,9 +3,11 @@
 
 import os
 from pathlib import Path
+from threading import Thread
 
 from dotenv import load_dotenv
 from flask import Flask, abort, request
+from flask import Flask, request, abort, render_template
 from linebot.v3 import WebhookHandler
 from linebot.v3.exceptions import InvalidSignatureError
 from linebot.v3.messaging import (
@@ -13,6 +15,7 @@ from linebot.v3.messaging import (
     Configuration,
     MessagingApi,
     ReplyMessageRequest,
+    PushMessageRequest,
     TextMessage,
     FlexMessage,
     FlexContainer,
@@ -33,6 +36,7 @@ from trip_poi_repository import (
     get_trip_pois,
 )
 from poi_flex import build_poi_flex
+from itinerary_planning_service import plan_trip_walking_route
 from linebot.v3.webhooks import (
     MessageEvent,
     TextMessageContent,
@@ -204,6 +208,178 @@ def generate_reply(user_message):
         "請點選下方圖文選單使用功能。"
     )
 
+
+def push_route_result(line_user_id, message_text):
+    """Push a route planning result to a LINE user."""
+
+    with ApiClient(configuration) as api_client:
+        line_bot_api = MessagingApi(api_client)
+
+        line_bot_api.push_message(
+            PushMessageRequest(
+                to=line_user_id,
+                messages=[
+                    TextMessage(text=message_text)
+                ],
+            )
+        )
+
+
+def run_route_planning(line_user_id, user_id, trip_id, trip_name, start_location):
+    """Plan a walking route in the background and push the result."""
+
+    try:
+        result = plan_trip_walking_route(
+            user_id,
+            trip_id,
+            start_location,
+        )
+
+        if result["status"] != "success":
+            message_text = (
+                f"⚠️ {trip_name}\n\n"
+                f"{result['message']}"
+            )
+        else:
+             # Save the optimized route before notifying the user.
+            from itinerary_repository import save_optimized_itinerary
+
+            save_optimized_itinerary(
+                trip_id=trip_id,
+                ordered_locations=result["ordered_locations"],
+                total_walking_minutes=result["total_walking_minutes"],
+            )
+
+            # Generate a temporary link to the saved itinerary map.
+            from map_link_service import generate_map_token
+
+            map_token = generate_map_token(trip_id, user_id)
+            public_base_url = os.environ["WAYGO_PUBLIC_BASE_URL"].rstrip("/")
+
+            map_url = (
+                f"{public_base_url}/map"
+                f"?trip_id={trip_id}&token={map_token}"
+            )
+
+
+            route_lines = [
+                f"{index}. {location['name']}"
+                for index, location in enumerate(
+                    result["ordered_locations"]
+                )
+            ]
+
+            message_text = (
+                f"🗺️ WAYGO 路線規劃完成！\n\n"
+                f"📋 {trip_name}\n\n"
+                f"📍 建議景點順序：\n"
+                + "\n".join(route_lines)
+                + "\n\n"
+                + f"🚶 觀光步行預估時間："
+                f"{result['total_walking_minutes']} 分鐘\n"
+                "📏 步行速度：3.5 km/h\n\n"
+                "ℹ️ 根據道路路線距離估算，"
+                "不包含景點停留及休息時間。\n\n"
+                 "🗺️ 查看 WAYGO 互動地圖：\n"
+                f"{map_url}"
+            )
+
+    except Exception as error:
+        app.logger.exception("Route planning failed: %s", error)
+
+        message_text = (
+            f"⚠️ {trip_name}\n\n"
+            "路線規劃暫時失敗，請稍後再試。"
+        )
+
+    try:
+        push_route_result(line_user_id, message_text)
+
+    except Exception as error:
+        app.logger.exception("LINE route push failed: %s", error)
+
+@app.route("/api/trips/<int:trip_id>/pois")
+def get_map_trip_pois(trip_id):
+    from flask import jsonify
+    from trip_poi_repository import get_trip_pois
+
+    # Temporary local test using the existing test user.
+    pois = get_trip_pois(1, trip_id)
+
+    if pois is None:
+        return jsonify({"error": "Trip not found"}), 404
+
+    return jsonify({
+        "trip_id": trip_id,
+        "pois": [
+            {
+                "id": poi["id"],
+                "name": poi["name"],
+                "latitude": float(poi["latitude"]),
+                "longitude": float(poi["longitude"])
+            }
+            for poi in pois
+        ]
+    })
+
+@app.route("/api/trips/<int:trip_id>/itinerary", methods=["GET"])
+def get_map_trip_itinerary(trip_id):
+    """Return the saved itinerary for local testing."""
+    from flask import jsonify, request
+    from itinerary_repository import get_current_itinerary
+
+    app.logger.warning("Map API request remote_addr=%s", request.remote_addr)
+
+    # Require a valid, time-limited map access token.
+    from itsdangerous import BadSignature, SignatureExpired
+    from map_link_service import verify_map_token
+
+    token = request.args.get("token", "")
+
+    try:
+        token_data = verify_map_token(token)
+    except SignatureExpired:
+        return jsonify({"error": "Map link expired"}), 403
+    except BadSignature:
+        return jsonify({"error": "Invalid map link"}), 403
+
+    if token_data.get("trip_id") != trip_id:
+        return jsonify({"error": "Trip mismatch"}), 403
+
+    
+    # Verify that the token user owns this trip.
+    from itinerary_repository import get_database_connection
+
+    token_user_id = token_data.get("user_id")
+
+    with get_database_connection() as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT 1
+                FROM trips
+                WHERE id = %s AND user_id = %s
+                """,
+                (trip_id, token_user_id),
+            )
+            owns_trip = cursor.fetchone() is not None
+
+    if not owns_trip:
+        return jsonify({"error": "Access denied"}), 403
+
+
+    itinerary = get_current_itinerary(trip_id)
+
+    if itinerary is None:
+        return jsonify({"error": "No saved itinerary found"}), 404
+
+    return jsonify(itinerary)
+
+
+@app.route("/map", methods=["GET"])
+def show_map():
+    """Display the WAYGO interactive map."""
+    return render_template("map.html")
 
 @app.route("/", methods=["GET"])
 def home():
@@ -438,6 +614,73 @@ def handle_message(event):
                             text="目前沒有可選擇的景點。"
                         )
 
+            
+            elif user_message == "查看路線":
+                active_trip = get_active_trip(user_id)
+
+                if not active_trip:
+                    reply_text = (
+                        "⚠️ 尚未選擇行程。\n\n"
+                        "請先點選「我的行程」，"
+                        "選擇行程後再規劃路線。"
+                    )
+
+                else:
+                    selected_pois = get_trip_pois(
+                        user_id,
+                        active_trip["id"],
+                    )
+
+                    if not selected_pois:
+                        reply_text = (
+                            "⚠️ 此行程尚未加入景點，"
+                            "請先選擇景點。"
+                        )
+
+                    elif len(selected_pois) < 2:
+                        reply_text = (
+                            "⚠️ 目前至少需要 2 個景點"
+                            "才能規劃步行路線。"
+                        )
+
+                    elif len(selected_pois) > 5:
+                        reply_text = (
+                            "⚠️ 目前展示版最多支援 5 個景點，"
+                            "請先調整景點數量。"
+                        )
+
+                    else:
+                        start_poi = selected_pois[0]
+
+                        start_location = {
+                            "id": start_poi["id"],
+                            "name": start_poi["name"],
+                            "latitude": start_poi["latitude"],
+                            "longitude": start_poi["longitude"],
+                        }
+
+                        Thread(
+                            target=run_route_planning,
+                            args=(
+                                line_user_id,
+                                user_id,
+                                active_trip["id"],
+                                active_trip["name"],
+                                start_location,
+                            ),
+                            daemon=True,
+                        ).start()
+
+                        reply_text = (
+                            "🗺️ WAYGO 正在規劃路線！\n\n"
+                            f"📋 {active_trip['name']}\n"
+                            f"📍 已選景點：{len(selected_pois)} 個\n\n"
+                            "系統正在計算建議順序，"
+                            "完成後會傳送 LINE 訊息。\n\n"
+                            "⚠️ 目前暫以第一個景點作為起點。"
+                        )
+
+            
             else:
                 reply_text = generate_reply(user_message)
 
@@ -462,6 +705,7 @@ def handle_message(event):
                 messages=[reply_message],
             )
         )
+
 
 
 
@@ -502,7 +746,6 @@ def handle_postback(event):
                 # Verify ownership and save the active trip.
                 trip = select_user_trip(user_id, trip_id)
 
-                
                 if trip:
                     # Load selected POIs after selecting a trip.
                     selected_pois = get_trip_pois(
@@ -524,14 +767,9 @@ def handle_postback(event):
                         )
 
                         reply_message = FlexMessage(
-                            alt_text=(
-                                f"WAYGO 行程景點 - {trip['name']}"
-                            ),
-                            contents=FlexContainer.from_dict(
-                                flex_data
-                            ),
+                            alt_text=f"WAYGO 行程景點 - {trip['name']}",
+                            contents=FlexContainer.from_dict(flex_data),
                         )
-
 
                 else:
                     reply_text = (
@@ -570,11 +808,30 @@ def handle_postback(event):
                     )
 
                     if result["status"] == "added":
-                        reply_text = (
-                            "✅ 景點加入成功！\n\n"
-                            f"📍 景點：{result['poi']['name']}\n"
-                            f"🗓️ 行程：{result['trip']['name']}"
+                        # Load the updated POI list after a successful addition.
+                        selected_pois = get_trip_pois(
+                            user_id,
+                            active_trip["id"],
                         )
+
+                        if selected_pois is not None:
+                            # Build the updated trip card.
+                            flex_data = build_trip_pois_flex(
+                                active_trip,
+                                selected_pois,
+                            )
+
+                            reply_message = FlexMessage(
+                                alt_text="景點加入成功！查看最新行程景點",
+                                contents=FlexContainer.from_dict(flex_data),
+                            )
+
+                        else:
+                            reply_text = (
+                                "✅ 景點加入成功！\n\n"
+                                f"📍 景點：{result['poi']['name']}\n"
+                                "⚠️ 暫時無法載入最新景點清單。"
+                            )
 
                     elif result["status"] == "already_exists":
                         reply_text = (
@@ -606,6 +863,7 @@ def handle_postback(event):
                 ],
             )
         )
+
 
 
 if __name__ == "__main__":

@@ -22,24 +22,35 @@ from linebot.v3.messaging import (
 )
 from linebot.v3.webhooks import MessageEvent, TextMessageContent
 
-from poi_repository import get_all_pois
+from poi_repository import get_all_pois, get_nearby_pois
 from user_repository import get_or_create_user
 from trip_repository import (
     create_trip,
     get_user_trips,
     select_user_trip,
     get_active_trip,
+    get_user_trip,
+    delete_user_trip,
 )
-from trip_flex import build_trip_flex, build_trip_pois_flex
+from trip_flex import (
+    build_trip_flex,
+    build_trip_pois_flex,
+    build_delete_trip_confirm_flex,
+)
 from trip_poi_repository import (
     add_poi_to_trip,
     get_trip_pois,
 )
 from poi_flex import build_poi_flex
+from explore_flex import build_explore_category_flex
+from poi_categories import POI_CATEGORIES
+from landmark_service import get_recommended_landmarks
+from landmark_flex import build_landmark_flex
 from itinerary_planning_service import plan_trip_walking_route
 from linebot.v3.webhooks import (
     MessageEvent,
     TextMessageContent,
+    LocationMessageContent,
     PostbackEvent,
 )
 from urllib.parse import parse_qs
@@ -157,18 +168,31 @@ def generate_reply(user_message):
     # 3. View Route
     if user_message == "查看路線":
         return (
-            "查看路線\n\n"
-            "路線規劃功能正在開發中。\n"
-            "請先建立行程並選擇景點。"
+             "🗺️ WAYGO 查看路線\n\n"
+            "請先透過「我的行程」選擇想要規劃的行程，"
+            "並加入 2–5 個景點。\n\n"
+            "完成後即可使用步行路線規劃功能。"
         )
 
-    # 4. Nearby Attractions
-    if user_message in ("探索景點","附近景點", "附近推薦"):
+    # 4. Explore Nearby Attractions
+    if user_message in ("探索景點", "附近景點", "附近推薦"):
         return (
-            "探索景點\n\n"
-            f"{get_attraction_list()}\n\n"
-            "目前為固定淡水景點清單，"
-            "尚未依照使用者目前位置進行推薦。"
+            "🔎 WAYGO 探索景點\n\n"
+
+            "想去哪裡旅行呢？\n"
+            "請選擇你想探索的旅遊位置。\n\n"
+
+            "📍 操作方式\n"
+            "① 點擊 LINE 聊天室左下方的「＋」\n"
+            "② 選擇「位置資訊」\n"
+            "③ 搜尋地點或移動地圖游標\n"
+            "④ 傳送你想探索的位置\n\n"
+
+            "WAYGO 將協助你探索該位置周圍 "
+            "3 公里內的景點。\n\n"
+
+            "💡 不限於目前所在位置，"
+            "你也可以提前探索未來想去的旅遊目的地！"
         )
 
     # 5. Add an Attraction During a Trip
@@ -185,20 +209,55 @@ def generate_reply(user_message):
         return (
             "🧭 WAYGO 智慧旅遊助手\n"
             "使用說明\n\n"
+
+            "📖 功能介紹\n\n"
+
             "1. 📋 我的行程\n"
-            "查看已建立的旅程與景點清單。\n\n"
+            "查看已建立的行程、管理已選景點，"
+            "也可以直接為指定行程新增景點。\n\n"
+
             "2. ➕ 建立行程\n"
-            "建立新的旅遊行程。\n\n"
-            "3. 📍 選擇景點\n"
-            "將喜歡的景點加入目前行程。\n\n"
+            "輸入行程名稱，"
+            "建立專屬的旅遊計畫。\n\n"
+
+            "3. 🏞️ 推薦地標\n"
+            "瀏覽 WAYGO 精選旅遊地標，"
+            "探索地標周圍 3 公里內的景點，"
+            "也可以將喜歡的地標直接加入行程。\n\n"
+
             "4. 🗺️ 查看路線\n"
-            "路線規劃功能正在開發中。\n\n"
+            "根據已選景點計算最佳化步行順序，"
+            "並提供路線地圖。\n"
+            "目前支援 2–5 個景點，"
+            "以第一個加入的景點作為起點。\n\n"
+
             "5. 🔎 探索景點\n"
-            "瀏覽景點資訊，目前提供固定淡水景點清單。\n\n"
+            "透過 LINE 分享想前往的旅遊位置，"
+            "依照分類探索周圍 3 公里內的景點。\n"
+            "不限於目前所在位置。\n"
+            "每次顯示最多 5 個景點，"
+            "點擊「查看更多」即可繼續瀏覽。\n\n"
+
             "6. ❓ 使用說明\n"
             "查看 WAYGO 的功能與操作方式。\n\n"
-            "✨ WAYGO 持續開發中，"
-            "未來將加入智慧路線規劃與更多旅遊景點。"
+
+            "━━━━━━━━━━━━━━\n\n"
+
+            "🚶 如何開始規劃旅遊？\n\n"
+            "① 建立行程\n"
+            "② 選擇想要管理的行程\n"
+            "③ 透過推薦地標、探索景點或新增景點尋找景點\n"
+            "④ 將喜歡的景點加入行程\n"
+            "⑤ 點擊查看路線，取得最佳化步行路線\n\n"
+
+            "━━━━━━━━━━━━━━\n\n"
+
+            "💡 小提醒\n\n"
+            "・目前景點資料以淡水地區為主。\n"
+            "・景點資訊來自 OpenStreetMap。\n"
+            "・實際營業時間及交通狀況請以現場資訊為準。\n\n"
+
+            "✨ WAYGO，讓旅遊規劃更簡單！"
         )
 
 
@@ -404,6 +463,91 @@ def callback():
     return "OK"
 
 
+@handler.add(MessageEvent, message=LocationMessageContent)
+def handle_location_message(event):
+    """Handle a location voluntarily shared by the LINE user."""
+
+    # Initialize reply variables.
+    reply_message = None
+    latitude = event.message.latitude
+    longitude = event.message.longitude
+
+    # Read the LINE user information.
+    line_user_id = getattr(event.source, "user_id", None)
+    trip_id = None
+    trip_name = None
+
+    # Resolve the trip context for location sharing.
+    if line_user_id:
+        user_id = get_or_create_user(line_user_id)
+        state = get_conversation_state(user_id)
+
+        if state == "awaiting_trip_location":
+            active_trip = get_active_trip(user_id)
+
+            if active_trip:
+                trip_id = active_trip["id"]
+                trip_name = active_trip["name"]
+
+    # Validate the received coordinates.
+    if (
+        latitude is None
+        or longitude is None
+        or not (-90 <= latitude <= 90)
+        or not (-180 <= longitude <= 180)
+    ):
+        reply_text = "⚠️ 無法辨識位置資訊，請重新分享位置。"
+
+    elif (
+        line_user_id
+        and state == "awaiting_trip_location"
+        and trip_id is None
+    ):
+        # Clear the invalid trip location state.
+        set_conversation_state(user_id, "idle")
+
+        reply_text = (
+            "⚠️ 找不到目前選擇的行程。\n\n"
+            "請點選「我的行程」，"
+            "重新選擇行程後再新增景點。"
+        )
+        
+    else:
+        # Show the category menu for the selected location.
+        flex_data = build_explore_category_flex(
+            latitude,
+            longitude,
+            trip_id=trip_id,
+            source="trip" if trip_id is not None else "location",
+            trip_name=trip_name,
+        )
+
+        reply_message = FlexMessage(
+            alt_text="WAYGO 探索景點 - 選擇旅遊分類",
+            contents=FlexContainer.from_dict(flex_data),
+        )
+
+        # Clear the location input state after successful processing.
+        if line_user_id and state == "awaiting_trip_location":
+            set_conversation_state(user_id, "idle")
+
+    with ApiClient(configuration) as api_client:
+        line_bot_api = MessagingApi(api_client)
+
+        line_bot_api.reply_message(
+            ReplyMessageRequest(
+                reply_token=event.reply_token,
+                messages=[
+                    reply_message
+                    if reply_message is not None
+                    else TextMessage(text=reply_text)
+                ],
+            )
+        )
+
+
+
+
 @handler.add(MessageEvent, message=TextMessageContent)
 def handle_message(event):
     """Handle incoming LINE text messages."""
@@ -469,24 +613,21 @@ def handle_message(event):
             )
         
         # 4. Process the trip name
-        elif state == "awaiting_trip_name":
-
-            # Allow menu commands to interrupt trip creation
-            menu_commands = {
-                "選擇景點",
-                "查看路線",
-                "探索景點",
-                "附近景點",
-                "附近推薦",
-                "臨時加景點",
-                "使用說明",
-            }
-
-            if user_message in menu_commands:
-                set_conversation_state(user_id, "idle")
-                reply_text = generate_reply(user_message)
-
-            elif not user_message:
+        elif state == "awaiting_trip_name" and user_message not in {
+            "我的行程",
+            "建立行程",
+            "推薦地標",
+            "新增景點",
+            "選擇景點",
+            "查看路線",
+            "探索景點",
+            "附近景點",
+            "附近推薦",
+            "臨時加景點",
+            "使用說明",
+            "查看行程景點",
+        }:
+            if not user_message:
                 reply_text = "行程名稱不能空白，請重新輸入。"
 
             elif len(user_message) > 150:
@@ -507,7 +648,15 @@ def handle_message(event):
                     f"📌 行程名稱：{trip['name']}\n"
                     f"🆔 行程編號：{trip['id']}\n"
                     "📝 狀態：草稿\n\n"
-                    "接下來可以點選「選擇景點」瀏覽景點！"
+
+                    "接下來，開始探索你的旅遊景點吧！\n\n"
+
+                    "① 點選「我的行程」並選擇此行程\n"
+                    "② 點選「新增景點」探索想去的地方\n\n"
+
+                    "你也可以透過下方選單的"
+                    "「推薦地標」或「探索景點」，"
+                    "尋找喜歡的旅遊景點。"
                 )
 
         # 5. Support the original one-line command
@@ -531,14 +680,46 @@ def handle_message(event):
                     f"📌 行程名稱：{trip['name']}\n"
                     f"🆔 行程編號：{trip['id']}\n"
                     "📝 狀態：草稿\n\n"
-                    "接下來可以點選「選擇景點」瀏覽景點！"
+                    "接下來，開始探索你的旅遊景點吧！\n\n"
+                    "① 點選「我的行程」並選擇此行程\n"
+                    "② 點選「新增景點」探索想去的地方\n\n"
+                    "你也可以透過「推薦地標」或「探索景點」，"
+                    "尋找喜歡的旅遊景點。"
                 )
 
         
         # 6. Handle other menu commands
         else:
-            if user_message == "查看行程景點":
+            if user_message == "推薦地標":
+                # Clear the previous conversation state.
+                set_conversation_state(user_id, "idle")
+
+                # Load recommended landmarks.
+                landmarks = get_recommended_landmarks()
+
+                if not landmarks:
+                    reply_text = "目前沒有推薦地標，請稍後再試。"
+
+                else:
+                    # Build the recommended landmark carousel.
+                    flex_data = build_landmark_flex(landmarks)
+
+                    reply_message = FlexMessage(
+                        alt_text="WAYGO 推薦地標",
+                        contents=FlexContainer.from_dict(flex_data),
+                    )
+
+            elif user_message in ("探索景點", "附近景點", "附近推薦"):
+                # Clear the previous conversation state.
+                set_conversation_state(user_id, "idle")
+                reply_text = generate_reply(user_message)
+
+            elif user_message == "查看行程景點":
+                # Clear the previous conversation state.
+                set_conversation_state(user_id, "idle")
+
                 active_trip = get_active_trip(user_id)
+                    
 
                 if not active_trip:
                     reply_text = (
@@ -561,8 +742,11 @@ def handle_message(event):
                     elif not selected_pois:
                         reply_text = (
                             f"📋 {active_trip['name']}\n\n"
-                            "目前還沒有加入任何景點。\n"
-                            "請點選「選擇景點」開始新增。"
+                            "目前還沒有加入任何景點。\n\n"
+                            "請透過「我的行程」選擇此行程，"
+                            "並點選「新增景點」。\n\n"
+                            "也可以透過「推薦地標」或"
+                            "「探索景點」尋找喜歡的地方。"
                         )
 
                     else:
@@ -580,6 +764,33 @@ def handle_message(event):
                             + "\n".join(poi_lines)
                             + f"\n\n共 {len(selected_pois)} 個景點。"
                         )
+
+            elif user_message == "新增景點":
+                active_trip = get_active_trip(user_id)
+
+                if not active_trip:
+                    reply_text = (
+                        "⚠️ 你還沒有選擇行程。\n\n"
+                        "請先點選「我的行程」，"
+                        "選擇想要新增景點的行程。"
+                    )
+
+                else:
+                    # Wait for the destination location.
+                    set_conversation_state(
+                        user_id,
+                        "awaiting_trip_location",
+                    )
+
+                    # Guide the user to share a destination.
+                    reply_text = (
+                        f"📍 {active_trip['name']} - 新增景點\n\n"
+                        "請使用 LINE 聊天室的「＋」功能，"
+                        "選擇「位置資訊」。\n\n"
+                        "你可以移動地圖游標，"
+                        "選擇想要探索的旅遊地點。\n\n"
+                        "WAYGO 將協助你搜尋周圍 3 公里內的景點。"
+                    )
 
             elif user_message == "選擇景點":
                 active_trip = get_active_trip(user_id)
@@ -622,7 +833,8 @@ def handle_message(event):
                     reply_text = (
                         "⚠️ 尚未選擇行程。\n\n"
                         "請先點選「我的行程」，"
-                        "選擇行程後再規劃路線。"
+                        "並新增至少 2 個景點，"
+                        "即可開始規劃步行路線。"
                     )
 
                 else:
@@ -727,7 +939,357 @@ def handle_postback(event):
         params = parse_qs(event.postback.data)
         action = params.get("action", [""])[0]
 
-        if action == "select_trip":
+        if action == "explore_landmark":
+            # Read the landmark coordinates.
+            lat_text = params.get("lat", [""])[0]
+            lon_text = params.get("lon", [""])[0]
+            landmark_id_text = params.get("landmark_id", [""])[0]
+
+            try:
+                latitude = float(lat_text)
+                longitude = float(lon_text)
+                landmark_id = int(landmark_id_text)
+
+                if (
+                    not (-90 <= latitude <= 90)
+                    or not (-180 <= longitude <= 180)
+                    or landmark_id <= 0
+                ):
+                    raise ValueError("Invalid landmark data.")
+
+                # Resolve the selected recommended landmark.
+                landmark = next(
+                    (
+                        item
+                        for item in get_recommended_landmarks()
+                        if item["id"] == landmark_id
+                    ),
+                    None,
+                )
+
+                if landmark is None:
+                    raise ValueError("Landmark not found.")
+
+                # Use the verified landmark information.
+                landmark_name = landmark["name"]
+                latitude = landmark["latitude"]
+                longitude = landmark["longitude"]
+
+            except (ValueError, TypeError):
+                reply_text = "⚠️ 地標位置無效，請重新選擇地標。"
+
+            else:
+                # Clear the previous conversation state.
+                user_id = get_or_create_user(line_user_id)
+                set_conversation_state(user_id, "idle")
+
+                # Build the category menu with landmark context.
+                flex_data = build_explore_category_flex(
+                    latitude,
+                    longitude,
+                    source="landmark",
+                    landmark_id=landmark_id,
+                    landmark_name=landmark_name,
+                )
+
+                reply_message = FlexMessage(
+                    alt_text="WAYGO 地標周邊探索",
+                    contents=FlexContainer.from_dict(flex_data),
+                )
+
+        elif action in ("explore_category", "explore_more"):
+            # Read the search center, category and page offset.
+            lat_text = params.get("lat", [""])[0]
+            lon_text = params.get("lon", [""])[0]
+            category_key = params.get("category", ["all"])[0]
+
+            # Preserve the trip context.
+            trip_id = params.get("trip_id", [None])[0]
+            trip_data = f"&trip_id={trip_id}" if trip_id else ""
+
+            # Read the exploration source.
+            source = params.get("source", [None])[0]
+            landmark_id_text = params.get("landmark_id", [None])[0]
+
+            landmark_id = None
+            landmark_name = None
+            trip_name = None
+
+            # Support existing exploration cards.
+            if source is None:
+                source = "trip" if trip_id else "location"
+
+            offset_text = (
+                "0"
+                if action == "explore_category"
+                else params.get("offset", [""])[0]
+            )
+
+            try:
+                latitude = float(lat_text)
+                longitude = float(lon_text)
+                offset = int(offset_text)
+
+                                # Validate the exploration source.
+                if source not in ("location", "landmark", "trip"):
+                    raise ValueError("Invalid exploration source.")
+
+                # Validate the source context.
+                if (source == "trip") != (trip_id is not None):
+                    raise ValueError("Invalid trip context.")
+
+                if source != "landmark" and landmark_id_text is not None:
+                    raise ValueError("Invalid landmark context.")
+
+                # Resolve the landmark information.
+                if source == "landmark":
+                    if landmark_id_text is None:
+                        raise ValueError("Missing landmark ID.")
+
+                    landmark_id = int(landmark_id_text)
+
+                    landmark = next(
+                        (
+                            item
+                            for item in get_recommended_landmarks()
+                            if item["id"] == landmark_id
+                        ),
+                        None,
+                    )
+
+                    if landmark is None:
+                        raise ValueError("Landmark not found.")
+
+                    # Use the verified landmark information.
+                    landmark_name = landmark["name"]
+                    latitude = landmark["latitude"]
+                    longitude = landmark["longitude"]
+
+                # Validate the requested trip and its ownership.
+                if trip_id is not None:
+                    trip_id = int(trip_id)
+
+                    if trip_id <= 0:
+                        raise ValueError("Invalid trip ID.")
+
+                    user_id = get_or_create_user(line_user_id)
+
+                    trip = get_user_trip(user_id, trip_id)
+
+                    if trip is None:
+                        raise ValueError("Trip access denied.")
+
+                    trip_name = trip["name"]
+
+                if (
+                    not (-90 <= latitude <= 90)
+                    or not (-180 <= longitude <= 180)
+                    or offset < 0
+                    or offset % 5 != 0
+                    or (
+                        category_key != "all"
+                        and category_key not in POI_CATEGORIES
+                    )   
+                ):
+                    raise ValueError("Invalid pagination data.")
+
+            except (ValueError, TypeError):
+                reply_text = (
+                    "⚠️ 景點搜尋資訊無效，或行程已無法存取。\n\n"
+                    "請重新探索景點或選擇行程。"
+                )
+
+            else:
+
+                # Preserve the exploration source for pagination.
+                source_data = f"&source={source}"
+
+                if landmark_id is not None:
+                    source_data += f"&landmark_id={landmark_id}"
+
+                # Build the exploration source label.
+                if source == "landmark":
+                    source_label = f"{landmark_name}周邊"
+
+                elif source == "trip":
+                    source_label = f"{trip_name}・自訂探索位置"
+
+                else:
+                    source_label = "自訂探索位置"
+
+                # Build the exploration source label.
+                if source == "landmark":
+                    source_label = f"{landmark_name}周邊"
+
+                elif source == "trip":
+                    source_label = f"{trip_name}・自訂探索位置"
+
+                else:
+                    source_label = "自訂探索位置"
+
+                # Resolve the selected category.
+                categories = (
+                    None
+                    if category_key == "all"
+                    else POI_CATEGORIES[category_key]["categories"]
+                )
+
+                nearby_pois = get_nearby_pois(
+                    latitude,
+                    longitude,
+                    radius_km=3,
+                    exclude_artwork=True,
+                    categories=categories,
+                )
+
+                if offset >= len(nearby_pois):
+                    reply_text = "目前沒有更多景點可以探索。"
+
+                else:
+                    # Show the next five POIs without duplicates.
+                    page_pois = nearby_pois[offset:offset + 5]
+
+                    more_data = None
+
+                    if offset + 5 < len(nearby_pois):
+                        more_data = (
+                            "action=explore_more"
+                            f"&offset={offset + 5}"
+                            f"&lat={latitude}"
+                            f"&lon={longitude}"
+                            f"&category={category_key}"
+                            f"{trip_data}"
+                            f"{source_data}"
+                        )
+
+                    flex_data = build_poi_flex(
+                        page_pois,
+                        limit=5,
+                        more_data=more_data,
+                        trip_id=trip_id,
+                        source_label=source_label,
+                    )
+
+                    reply_message = FlexMessage(
+                        alt_text=(
+                            f"WAYGO 探索景點 "
+                            f"{offset + 1}–{offset + len(page_pois)}"
+                        ),
+                        contents=FlexContainer.from_dict(flex_data),
+                    )
+
+        elif action == "more_trips":
+            offset_text = params.get("offset", ["0"])[0]
+
+            try:
+                offset = int(offset_text)
+
+                if offset < 0:
+                    raise ValueError("Invalid offset.")
+
+            except (ValueError, TypeError):
+                reply_text = "⚠️ 無效的分頁資訊，請重新點選「我的行程」。"
+
+            else:
+                # Load only trips belonging to the current user.
+                user_id = get_or_create_user(line_user_id)
+                trips = get_user_trips(user_id)
+
+                if offset >= len(trips):
+                    reply_text = "目前沒有更多行程，請重新點選「我的行程」。"
+
+                else:
+                    # Build the requested page of trip cards.
+                    flex_data = build_trip_flex(
+                        trips,
+                        offset=offset,
+                        page_size=5,
+                    )
+
+                    reply_message = FlexMessage(
+                        alt_text="WAYGO 我的行程 - 更多行程",
+                        contents=FlexContainer.from_dict(flex_data),
+                    )
+
+        elif action == "request_delete_trip":
+            trip_id_text = params.get("trip_id", [""])[0]
+
+            try:
+                trip_id = int(trip_id_text)
+
+                if trip_id <= 0:
+                    raise ValueError("Invalid trip ID.")
+                
+            except (ValueError, TypeError):
+                reply_text = "⚠️ 無效的行程編號，請重新選擇。"
+
+            else:
+                user_id = get_or_create_user(line_user_id)
+
+                # Find the trip and verify ownership.
+                trips = get_user_trips(user_id)
+                trip = next(
+                    (item for item in trips if item["id"] == trip_id),
+                    None,
+                )
+
+            if trip is None:
+                    reply_text = (
+                        "⚠️ 找不到這個行程，"
+                        "或你沒有權限管理此行程。"
+                    )
+
+            else:
+                    # Show confirmation without deleting any data.
+                    flex_data = build_delete_trip_confirm_flex(trip)
+
+                    reply_message = FlexMessage(
+                        alt_text="WAYGO 確認刪除行程",
+                        contents=FlexContainer.from_dict(flex_data),
+                    )
+
+        
+        elif action == "confirm_delete_trip":
+            trip_id_text = params.get("trip_id", [""])[0]
+
+            try:
+                trip_id = int(trip_id_text)
+
+                if trip_id <= 0:
+                    raise ValueError("Invalid trip ID.")
+
+            except (ValueError, TypeError):
+                reply_text = "⚠️ 無效的行程編號，請重新選擇。"
+
+            else:
+                user_id = get_or_create_user(line_user_id)
+
+                # Delete only a trip owned by this user.
+                deleted_trip = delete_user_trip(user_id, trip_id)
+
+                if deleted_trip:
+                    reply_text = (
+                        "✅ 行程已成功刪除！\n\n"
+                        f"🗓️ {deleted_trip['name']}\n\n"
+                        "相關行程景點與規劃路線已一併刪除。\n"
+                        "你可以點選「我的行程」查看剩餘行程。"
+                    )
+                else:
+                    reply_text = (
+                        "⚠️ 找不到這個行程，"
+                        "或你沒有權限刪除此行程。"
+                    )
+
+
+        elif action == "cancel_delete_trip":
+            # Cancel deletion without changing any trip data.
+            reply_text = (
+                "✅ 已取消刪除行程。\n\n"
+                "你的行程已保留，"
+                "可以點選「我的行程」繼續查看。"
+            )
+
+        elif action == "select_trip":
             trip_id_text = params.get("trip_id", [""])[0]
 
             try:
@@ -747,6 +1309,9 @@ def handle_postback(event):
                 trip = select_user_trip(user_id, trip_id)
 
                 if trip:
+                    # Clear the previous conversation state.
+                    set_conversation_state(user_id, "idle")
+
                     # Load selected POIs after selecting a trip.
                     selected_pois = get_trip_pois(
                         user_id,
@@ -779,6 +1344,7 @@ def handle_postback(event):
 
         elif action == "add_poi":
             poi_id_text = params.get("poi_id", [""])[0]
+            trip_id_text = params.get("trip_id", [None])[0]
 
             try:
                 poi_id = int(poi_id_text)
@@ -791,14 +1357,38 @@ def handle_postback(event):
 
             else:
                 user_id = get_or_create_user(line_user_id)
-                active_trip = get_active_trip(user_id)
+
+                # Resolve the requested trip without changing the active trip.
+                if trip_id_text is not None:
+                    try:
+                        trip_id = int(trip_id_text)
+
+                        if trip_id <= 0:
+                            raise ValueError("Invalid trip ID.")
+
+                    except (ValueError, TypeError):
+                        active_trip = None
+
+                    else:
+                        active_trip = get_user_trip(user_id, trip_id)
+
+                else:
+                    # Preserve the existing free exploration behavior.
+                    active_trip = get_active_trip(user_id)
 
                 if not active_trip:
-                    reply_text = (
-                        "⚠️ 尚未選擇行程。\n\n"
-                        "請先點選「我的行程」，"
-                        "選擇行程後再加入景點。"
-                    )
+                    if trip_id_text is not None:
+                        reply_text = (
+                            "⚠️ 指定行程不存在或你沒有操作權限。\n\n"
+                            "請重新選擇行程後再試。"
+                        )
+
+                    else:
+                        reply_text = (
+                            "⚠️ 尚未選擇行程。\n\n"
+                            "請先點選「我的行程」，"
+                            "選擇行程後再加入景點。"
+                        )
 
                 else:
                     result = add_poi_to_trip(

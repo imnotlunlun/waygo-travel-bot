@@ -60,20 +60,34 @@ def load_pois(data_file=None):
         if not poi_id:
             poi_id = f"{name}_{latitude}_{longitude}"
 
-        # Remove duplicate attraction names for the MVP
-        if name in seen_ids:
+        # Deduplicate POIs using their unique identifiers.
+        if poi_id in seen_ids:
             continue
 
-        seen_ids.add(name)
-
         seen_ids.add(poi_id)
+
+        # Read detailed cuisine tags from OSM.
+        cuisine = properties.get("cuisine", "").lower().split(";")
+
+        # Prioritize specific beverage categories.
+        if "bubble_tea" in cuisine:
+            category = "bubble_tea"
+        else:
+            category = (
+                properties.get("tourism")
+                or properties.get("amenity")
+                or properties.get("shop")
+                or properties.get("historic")
+                or properties.get("leisure")
+                or "attraction"
+            )
 
         pois.append({
             "id": str(poi_id),
             "name": name,
             "latitude": latitude,
             "longitude": longitude,
-            "category": properties.get("tourism", "attraction")
+            "category": category
         })
 
     return pois

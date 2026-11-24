@@ -1,0 +1,1451 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-11-23T15:13:21Z",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "relation/3977539",
+      "properties": {
+        "@id": "relation/3977539",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區中山路95巷22號",
+        "addr:housenumber": "22",
+        "addr:postcode": "251",
+        "addr:street": "中山路95巷",
+        "amenity": "place_of_worship",
+        "building": "temple",
+        "contact:facebook": "https://www.facebook.com/188157637891542",
+        "historic": "yes",
+        "name": "淡水龍山寺",
+        "name:en": "Danshui Longshan Temple",
+        "name:zh": "淡水龍山寺",
+        "phone": "+886 2 2621 4866",
+        "religion": "buddhist",
+        "source_1": "直轄市定古蹟",
+        "tourism": "attraction",
+        "type": "multipolygon",
+        "wikidata": "Q11152342",
+        "wikipedia": "zh:淡水龍山寺",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4420601,
+          25.1700735
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/3979629",
+      "properties": {
+        "@id": "relation/3979629",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區馬偕街1巷1號",
+        "addr:housenumber": "1",
+        "addr:postcode": "251",
+        "addr:street": "馬偕街1巷",
+        "alt_name": "華雅各牧師故居",
+        "building": "yes",
+        "historic": "yes",
+        "name": "教士會館",
+        "tourism": "attraction",
+        "type": "multipolygon",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4358635,
+          25.1746286
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/3979632",
+      "properties": {
+        "@id": "relation/3979632",
+        "building": "house",
+        "historic": "yes",
+        "name": "馬偕古厝",
+        "tourism": "attraction",
+        "type": "multipolygon",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4352938,
+          25.1748985
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/3986680",
+      "properties": {
+        "@id": "relation/3986680",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "新北市淡水區文化里004鄰中正路28巷1號",
+        "addr:hamlet": "文化里",
+        "addr:housenumber": "1",
+        "addr:neighbourhood": "004",
+        "addr:street": "中正路28巷",
+        "alt_name": "安東尼堡",
+        "building": "yes",
+        "historic": "fort",
+        "name": "淡水紅毛城",
+        "name:en": "Fort Santo Domingo",
+        "name:es": "Fuerte de Santo Domingo",
+        "name:ja": "こうもうじょう",
+        "name:zh": "紅毛城",
+        "tourism": "attraction",
+        "type": "multipolygon",
+        "wikidata": "Q713077",
+        "wikipedia": "zh:紅毛城",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4329045,
+          25.1753839
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "relation/5130940",
+      "properties": {
+        "@id": "relation/5130940",
+        "access": "customers",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "新北市淡水區埤島里002鄰埤島6之15號",
+        "addr:hamlet": "埤島里",
+        "addr:housenumber": "6之15號",
+        "addr:neighbourhood": "002",
+        "addr:place": "埤島",
+        "fee": "yes",
+        "garden:style": "japanese",
+        "garden:type": "arboretum",
+        "landuse": "plant_nursery",
+        "leisure": "garden",
+        "name": "晴花鹿苑",
+        "reservation": "no",
+        "tourism": "attraction",
+        "type": "multipolygon",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4484604,
+          25.1959395
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/99806368",
+      "properties": {
+        "@id": "way/99806368",
+        "alt_name": "八里渡船頭老街",
+        "highway": "residential",
+        "name": "渡船頭街",
+        "name:en": "Duchuantou Street",
+        "name:zh": "渡船頭街",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4347858,
+          25.158523
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/234857953",
+      "properties": {
+        "@id": "way/234857953",
+        "landuse": "grass",
+        "name": "書卷廣場",
+        "tourism": "attraction",
+        "wheelchair": "limited",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4505795,
+          25.1754288
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/235418097",
+      "properties": {
+        "@id": "way/235418097",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區英專路151號",
+        "addr:housenumber": "151",
+        "addr:postcode": "251",
+        "addr:street": "英專路",
+        "building": "yes",
+        "museum": "maritime",
+        "name": "海事博物館",
+        "name:en": "The Maritime Museum",
+        "name:zh": "海事博物館",
+        "opening_hours": "Mo-Sa 09:00-17:00; Su off; PH off",
+        "toilets:wheelchair": "yes",
+        "tourism": "museum",
+        "wheelchair": "yes",
+        "wikidata": "Q7681508",
+        "wikipedia": "zh:淡江大學海事博物館",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4504147,
+          25.1761844
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/265626665",
+      "properties": {
+        "@id": "way/265626665",
+        "highway": "footway",
+        "name": "教堂路",
+        "name:en": "Church Walk",
+        "name:zh": "教堂路",
+        "opening_hours": "24/7",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.438269,
+          25.1717053
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/272742729",
+      "properties": {
+        "@id": "way/272742729",
+        "building": "yes",
+        "name": "牧師樓",
+        "name:en": "The Residence of Reverends",
+        "name:zh": "牧師樓",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.434546,
+          25.175088
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/272742730",
+      "properties": {
+        "@id": "way/272742730",
+        "building": "yes",
+        "name": "姑娘樓",
+        "name:en": "The Residence of Misses",
+        "name:zh": "姑娘樓",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.434923,
+          25.1749307
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/287851217",
+      "properties": {
+        "@id": "way/287851217",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區中正路一段6巷30號",
+        "addr:housenumber": "30",
+        "addr:postcode": "251",
+        "addr:street": "中正路一段6巷",
+        "building": "yes",
+        "museum": "history",
+        "name": "一滴水紀念館",
+        "opening_hours": "Mo off; Tu-Su 09:00-17:00",
+        "phone": "+886 2 26263350",
+        "tourism": "museum",
+        "wikidata": "Q18611616",
+        "wikimedia_commons": "Category:The Drop of Water Memorial Hall, Tamsui",
+        "wikipedia": "zh:一滴水紀念館",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4309079,
+          25.1781966
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290484474",
+      "properties": {
+        "@id": "way/290484474",
+        "building": "yes",
+        "historic": "yes",
+        "name": "淡水紅樓",
+        "tourism": "attraction",
+        "wikidata": "Q11152321",
+        "wikipedia": "zh:淡水紅樓",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4393926,
+          25.1712034
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290499654",
+      "properties": {
+        "@id": "way/290499654",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "新北市淡水區文化里004鄰中正路28巷1號",
+        "addr:hamlet": "文化里",
+        "addr:housenumber": "1",
+        "addr:neighbourhood": "004",
+        "addr:street": "中正路28巷",
+        "building": "yes",
+        "historic": "yes",
+        "name": "前清英國領事官邸",
+        "name:en": "Former British Consulate Residence",
+        "name:zh": "前清英國領事官邸",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4334637,
+          25.1753616
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290506100",
+      "properties": {
+        "@id": "way/290506100",
+        "alt_name": "前清淡水關稅務司官邸",
+        "building": "house",
+        "historic": "yes",
+        "name": "小白宮",
+        "name:en": "Tamsui Customs Officers' Residence",
+        "name:zh": "小白宮",
+        "toilets:wheelchair": "yes",
+        "tourism": "attraction",
+        "wheelchair": "yes",
+        "wikidata": "Q10898933",
+        "wikipedia": "zh:前清淡水關稅務司官邸",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.436234,
+          25.1741213
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/290506862",
+      "properties": {
+        "@id": "way/290506862",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區鄧公路15號",
+        "addr:housenumber": "15",
+        "addr:postcode": "251",
+        "addr:street": "鄧公路",
+        "alt_name": "鄧公廟",
+        "amenity": "place_of_worship",
+        "building": "temple",
+        "historic": "yes",
+        "name": "淡水鄞山寺(汀州會館)",
+        "name:en": "Yinshan Temple",
+        "name:zh": "淡水鄞山寺",
+        "name:zh-Hant": "淡水鄞山寺",
+        "religion": "buddhist",
+        "tourism": "attraction",
+        "wikidata": "Q15943112",
+        "wikipedia": "zh:鄞山寺",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4485557,
+          25.1691663
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/292035325",
+      "properties": {
+        "@id": "way/292035325",
+        "building": "yes",
+        "historic": "fort",
+        "name": "滬尾砲台",
+        "name:en": "The Hobe Fort",
+        "name:zh": "滬尾砲台",
+        "opening_hours": "Mo-Su 09:00-16:00",
+        "tourism": "attraction",
+        "wikidata": "Q5875008",
+        "wikipedia": "zh:滬尾砲台",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.429317,
+          25.1793758
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/292056791",
+      "properties": {
+        "@id": "way/292056791",
+        "building": "house",
+        "historic": "yes",
+        "name": "木下靜涯故居",
+        "name:en": "Red Castle",
+        "name:zh": "木下靜涯故居",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.439324,
+          25.1714817
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/292265326",
+      "properties": {
+        "@id": "way/292265326",
+        "building": "yes",
+        "name": "2500噸油槽遺址",
+        "name:en": "2500T Oil Tank Ruin",
+        "name:zh": "2500噸油槽遺址",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.44761,
+          25.1656834
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/293966864",
+      "properties": {
+        "@id": "way/293966864",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區馬偕街8號",
+        "addr:housenumber": "8",
+        "addr:postcode": "251",
+        "addr:street": "馬偕街",
+        "alt_name": "淡水教會",
+        "amenity": "place_of_worship",
+        "building": "church",
+        "historic": "yes",
+        "name": "淡水禮拜堂",
+        "name:en": "Tamsui Church",
+        "name:zh": "淡水禮拜堂",
+        "religion": "christian",
+        "source": "直轄市定古蹟",
+        "tourism": "attraction",
+        "wikidata": "Q11152318",
+        "wikipedia": "zh:淡水禮拜堂",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4385028,
+          25.1720178
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/293967705",
+      "properties": {
+        "@id": "way/293967705",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區馬偕街6號",
+        "addr:housenumber": "6",
+        "addr:postcode": "251",
+        "addr:street": "馬偕街",
+        "building": "yes",
+        "historic": "yes",
+        "name": "滬尾偕醫館",
+        "name:en": "Hobe Mackay Hospital",
+        "name:zh": "滬尾偕醫館",
+        "source": "直轄市定古蹟",
+        "tourism": "attraction",
+        "wikidata": "Q16929085",
+        "wikipedia": "zh:滬尾偕醫館",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.438552,
+          25.1718275
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/294114136",
+      "properties": {
+        "@id": "way/294114136",
+        "artwork_type": "statue",
+        "name": "里程碑",
+        "toilets:wheelchair": "yes",
+        "tourism": "artwork",
+        "wheelchair": "yes",
+        "wheelchair:description": "適合輪椅",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4497213,
+          25.1747043
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/294620996",
+      "properties": {
+        "@id": "way/294620996",
+        "artwork_type": "statue",
+        "name": "馬偕銅像",
+        "name:en": "Statue of Dr. Mackay",
+        "name:zh": "馬偕銅像",
+        "start_date": "1995",
+        "tourism": "artwork",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4387519,
+          25.1714148
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/299785381",
+      "properties": {
+        "@id": "way/299785381",
+        "alt_name": "第一檢查場",
+        "building": "yes",
+        "height": "12",
+        "historic": "yes",
+        "name": "得忌利士洋行",
+        "name:en": "Douglas Lapraik & Co.",
+        "name:zh": "得忌利士洋行",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4369767,
+          25.1726697
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/532856497",
+      "properties": {
+        "@id": "way/532856497",
+        "alt_name": "淡水老街",
+        "alt_name:en": "Tamsui Old Street",
+        "alt_name:zh": "淡水老街",
+        "highway": "living_street",
+        "lit": "yes",
+        "name": "中正路",
+        "name:en": "Zhongzheng Road",
+        "name:zh": "中正路",
+        "oneway": "yes",
+        "oneway:bicycle": "no",
+        "oneway:motorcycle": "no",
+        "surface": "asphalt",
+        "tourism": "attraction",
+        "tourist_bus": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4376732,
+          25.1716976
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/673044464",
+      "properties": {
+        "@id": "way/673044464",
+        "building": "public",
+        "name": "獸醫防疫技術資料館",
+        "name:en": "Douglas Lapraik & Co Warehouse",
+        "name:zh": "獸醫防疫技術資料館",
+        "office": "government",
+        "tourism": "museum",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4378182,
+          25.1724234
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/673118092",
+      "properties": {
+        "@id": "way/673118092",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區中正路298號",
+        "addr:housenumber": "298",
+        "addr:postcode": "251",
+        "addr:street": "中正路",
+        "building": "public",
+        "name": "淡水藝術工坊",
+        "name:en": "Tamsui Art Gallery",
+        "name:zh": "淡水藝術工坊",
+        "opening_hours": "Mo-Fr 11:00-21:00, Sa-Su 10:00-21:00",
+        "tourism": "museum",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4379565,
+          25.1718579
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/730667168",
+      "properties": {
+        "@id": "way/730667168",
+        "building": "house",
+        "historic": "building",
+        "name": "淡水街長多田榮吉故居",
+        "name:en": "Former Residence of Tamsui Township Head Tada Eikichi",
+        "name:ja": "多田栄吉故居（ただえいきちこきょ）",
+        "name:zh": "淡水街長多田榮吉故居",
+        "opening_hours": "Mo-Su 09:30-18:00",
+        "phone": "+886 2 2620 5092",
+        "tourism": "attraction",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4373159,
+          25.1733144
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1210422575",
+      "properties": {
+        "@id": "way/1210422575",
+        "alt_name": "淡水老街",
+        "alt_name:en": "Tamsui Old Street",
+        "alt_name:zh": "淡水老街",
+        "highway": "living_street",
+        "name": "中正路",
+        "name:en": "Zhongzheng Road",
+        "name:zh": "中正路",
+        "oneway": "yes",
+        "oneway:bicycle": "no",
+        "oneway:motorcycle": "no",
+        "surface": "asphalt",
+        "tourism": "attraction",
+        "tourist_bus": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4429712,
+          25.1695341
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1210422576",
+      "properties": {
+        "@id": "way/1210422576",
+        "alt_name": "淡水老街",
+        "alt_name:en": "Tamsui Old Street",
+        "alt_name:zh": "淡水老街",
+        "highway": "living_street",
+        "name": "中正路",
+        "name:en": "Zhongzheng Road",
+        "name:zh": "中正路",
+        "oneway": "yes",
+        "oneway:bicycle": "no",
+        "oneway:motorcycle": "no",
+        "tourism": "attraction",
+        "tourist_bus": "no",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4410383,
+          25.169868
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "way/1578127930",
+      "properties": {
+        "@id": "way/1578127930",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "新北市淡水區中正路20巷1號",
+        "addr:housenumber": "1",
+        "addr:street": "中正路20巷",
+        "building": "house",
+        "name": "淡水日商中野宅",
+        "opening_hours": "Mo-Fr 09:30-17:00; Sa-Su 09:30-18:00",
+        "tourism": "museum",
+        "wikidata": "Q115056406",
+        "wikipedia": "zh:淡水日商中野宅",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4369714,
+          25.1729803
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2577210193",
+      "properties": {
+        "@id": "node/2577210193",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "新北市淡水區埤島里46-3號",
+        "addr:housenumber": "132",
+        "addr:number": "46-3",
+        "addr:street": "行忠路",
+        "charge": "150 TWD",
+        "fax": "+886-2-37655001",
+        "fee": "yes",
+        "fee:disabled": "no",
+        "museum": "condom",
+        "name": "台灣不二衛生套知識館",
+        "name:en": "Taiwan Fuji Latex Condoms discovery center",
+        "name:zh": "台灣不二衛生套知識館",
+        "opening_hours": "Mo-Fr 10:00; Mo-Fr 13:00; Mo-Fr 15:00",
+        "operator": "台灣不二實業股份有限公司",
+        "operator:type": "private",
+        "phone": "+886-2-37655005",
+        "reservation": "required",
+        "start_date": "2013-08-26",
+        "tourism": "museum",
+        "website": "https://www.fujicondom.com/center/"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4550024,
+          25.1986138
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2577210194",
+      "properties": {
+        "@id": "node/2577210194",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "新北市淡水區行忠路168號",
+        "addr:housenumber": "168",
+        "addr:street": "行忠路",
+        "fee": "yes",
+        "museum": "food",
+        "name": "工研益壽多文化館",
+        "name:en": "Kong Yen Cultural Museum",
+        "name:zh": "工研益壽多文化館",
+        "opening_hours": "Mo-Fr 09:30-16:00",
+        "operator": "大安工研食品工廠股份有限公司",
+        "operator:type": "private",
+        "reservation": "required",
+        "source": "https://www.economic.ntpc.gov.tw/FactoryTravel/Detail/2",
+        "subject": "vinegar",
+        "tourism": "museum"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.455844,
+          25.1998802
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2912238299",
+      "properties": {
+        "@id": "node/2912238299",
+        "name": "殼牌故事館",
+        "name:en": "Shell Story House",
+        "name:zh": "殼牌故事館",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4462357,
+          25.1658559
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2932216201",
+      "properties": {
+        "@id": "node/2932216201",
+        "addr:street": "中正路",
+        "name": "BK20蒸汽火車",
+        "toilets:wheelchair": "no",
+        "tourism": "attraction",
+        "wheelchair": "limited",
+        "wheelchair:description": "適合輪椅"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4438341,
+          25.1690716
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2945202593",
+      "properties": {
+        "@id": "node/2945202593",
+        "name": "滬尾櫻花大道",
+        "name:en": "Huwei Cherry Blossom Path",
+        "name:zh": "滬尾櫻花大道",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4614602,
+          25.1687991
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/2982139951",
+      "properties": {
+        "@id": "node/2982139951",
+        "artwork_type": "stone",
+        "name": "好日好日又好日",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.439367,
+          25.171317
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3031602933",
+      "properties": {
+        "@id": "node/3031602933",
+        "addr:street": "中正路83巷",
+        "name": "三協成糕餅博物館",
+        "name:en": "Sanxiecheng Cake Museum",
+        "name:zh": "三協成糕餅博物館",
+        "toilets:wheelchair": "yes",
+        "tourism": "museum",
+        "wheelchair": "yes",
+        "wheelchair:description": "可以通過"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4405568,
+          25.1694271
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3067815333",
+      "properties": {
+        "@id": "node/3067815333",
+        "name": "媽祖石",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4397405,
+          25.1701123
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3067825233",
+      "properties": {
+        "@id": "node/3067825233",
+        "artwork_type": "statue",
+        "material": "bronze",
+        "memorial": "statue",
+        "name": "馬偕上岸處",
+        "name:en": "Mackay Landing Place",
+        "name:zh": "馬偕上岸處",
+        "start_date": "2007-12-27",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4369465,
+          25.1715042
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3729154098",
+      "properties": {
+        "@id": "node/3729154098",
+        "addr:city": "新北市",
+        "addr:country": "TW",
+        "addr:district": "淡水區",
+        "addr:full": "251新北市淡水區公明街67號",
+        "addr:housenumber": "67",
+        "addr:postcode": "251",
+        "addr:street": "公明街",
+        "name": "信不信由你搜奇博物館",
+        "name:en": "Zhenqi99",
+        "name:zh": "信不信由你搜奇博物館",
+        "phone": "+886 2 2623-3140",
+        "toilets:wheelchair": "no",
+        "tourism": "museum",
+        "website": "https://www.zhenqi99.com/",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4437658,
+          25.1685281
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/3910208157",
+      "properties": {
+        "@id": "node/3910208157",
+        "name": "德義蔘藥行",
+        "tourism": "attraction",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4432098,
+          25.1697052
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4107935714",
+      "properties": {
+        "@id": "node/4107935714",
+        "artwork_type": "statue",
+        "name": "施乾雕像",
+        "subject:wikidata": "Q11085107",
+        "subject:wikipedia": "zh:施乾",
+        "tourism": "artwork",
+        "wheelchair": "no"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4407208,
+          25.1722816
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4326372453",
+      "properties": {
+        "@id": "node/4326372453",
+        "artwork_type": "sculpture",
+        "name": "五虎碑",
+        "toilets:wheelchair": "no",
+        "tourism": "artwork",
+        "wheelchair": "limited"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.449065,
+          25.1761432
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4384988658",
+      "properties": {
+        "@id": "node/4384988658",
+        "name": "文錙藝術中心",
+        "name:en": "Carrie Chang Fine Arts Center",
+        "name:zh": "文錙藝術中心",
+        "tourism": "museum",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4522078,
+          25.1750071
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4492221396",
+      "properties": {
+        "@id": "node/4492221396",
+        "name": "三化牆",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4473809,
+          25.1736267
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4492221397",
+      "properties": {
+        "@id": "node/4492221397",
+        "name": "地球村雕像",
+        "tourism": "artwork",
+        "wheelchair": "limited"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4474037,
+          25.1744069
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4492221399",
+      "properties": {
+        "@id": "node/4492221399",
+        "name": "淡江大學花牆",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4484658,
+          25.1735175
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4492221425",
+      "properties": {
+        "@id": "node/4492221425",
+        "name": "閱讀的少女",
+        "toilets:wheelchair": "no",
+        "tourism": "artwork",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.450678,
+          25.1749949
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4502075211",
+      "properties": {
+        "@id": "node/4502075211",
+        "name": "旅者",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4523232,
+          25.1751384
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4502075212",
+      "properties": {
+        "@id": "node/4502075212",
+        "name": "李雙澤紀念碑",
+        "tourism": "artwork",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4505047,
+          25.1739938
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4502075213",
+      "properties": {
+        "@id": "node/4502075213",
+        "name": "福園金鷹銅雕",
+        "tourism": "artwork",
+        "wheelchair": "no"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4499374,
+          25.1761919
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4502075222",
+      "properties": {
+        "@id": "node/4502075222",
+        "name": "驚聲銅像",
+        "tourism": "artwork",
+        "wheelchair": "limited"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4475716,
+          25.1738907
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4507662408",
+      "properties": {
+        "@id": "node/4507662408",
+        "name": "溫馨",
+        "tourism": "artwork",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4474671,
+          25.1741082
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/4822517223",
+      "properties": {
+        "@id": "node/4822517223",
+        "name": "戀愛巷",
+        "name:en": "Love Street",
+        "name:zh": "戀愛巷",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4399349,
+          25.1706285
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5012978611",
+      "properties": {
+        "@id": "node/5012978611",
+        "name": "黃河母親",
+        "tourism": "artwork",
+        "wheelchair": "no"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4507282,
+          25.1741784
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/5769531961",
+      "properties": {
+        "@id": "node/5769531961",
+        "name": "紅樹林生態教育館",
+        "name:en": "Mangrove Ecological Education Center",
+        "name:zh": "紅樹林生態教育館",
+        "tourism": "museum"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4587391,
+          25.1542983
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/6815439646",
+      "properties": {
+        "@id": "node/6815439646",
+        "artwork_type": "statue",
+        "name": "東亞二泉",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4652695,
+          25.1763271
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/8991981256",
+      "properties": {
+        "@id": "node/8991981256",
+        "name": "淡江願景牆",
+        "tourism": "artwork",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4480033,
+          25.1750049
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9385396364",
+      "properties": {
+        "@id": "node/9385396364",
+        "name": "維新勵學碑",
+        "toilets:wheelchair": "no",
+        "tourism": "artwork",
+        "wheelchair": "yes"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4510161,
+          25.1751282
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/9932076618",
+      "properties": {
+        "@id": "node/9932076618",
+        "name": "清法戰爭砲台遺跡解說",
+        "tourism": "attraction"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4229022,
+          25.1784519
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/10203344951",
+      "properties": {
+        "@id": "node/10203344951",
+        "artist_name": "王秀杞",
+        "artwork_type": "sculpture",
+        "material": "metal",
+        "name": "愛‧和平",
+        "tourism": "artwork",
+        "wikimedia_commons": "File:淡水和平公園愛與和平石雕.jpg"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4297926,
+          25.1779974
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/12077710700",
+      "properties": {
+        "@id": "node/12077710700",
+        "artist_name": "余連春",
+        "artist_name:en": "Yu Lien-chun",
+        "artwork_type": "sculpture",
+        "material": "bronze",
+        "name": "戲魚",
+        "name:en": "play with fish",
+        "start_date": "2002",
+        "tourism": "artwork"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4372586,
+          25.1712035
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "node/13352293117",
+      "properties": {
+        "@id": "node/13352293117",
+        "check_date": "2025-12-04",
+        "name": "Musée des Trois Mousquetaires",
+        "tourism": "museum"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.4404776,
+          25.169449
+        ]
+      }
+    }
+  ]
+}

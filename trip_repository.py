@@ -178,3 +178,70 @@ def get_active_trip(user_id):
             )
 
             return cursor.fetchone()
+
+def get_user_trip(user_id, trip_id):
+    """Get a specific trip and verify its ownership."""
+
+    if not user_id or not trip_id:
+        raise ValueError("User ID and trip ID are required.")
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not configured.")
+
+    with psycopg.connect(
+        database_url,
+        connect_timeout=10,
+        row_factory=dict_row,
+    ) as conn:
+        with conn.cursor() as cursor:
+
+            # Read the requested trip and verify its ownership.
+            cursor.execute(
+                """
+                SELECT
+                    id,
+                    user_id,
+                    name,
+                    destination,
+                    start_date,
+                    end_date,
+                    status
+                FROM trips
+                WHERE id = %s
+                    AND user_id = %s;
+                """,
+                (trip_id, user_id),
+            )
+
+            return cursor.fetchone()
+
+def delete_user_trip(user_id, trip_id):
+    """Delete a trip only if it belongs to the specified user."""
+
+    if not user_id or not trip_id:
+        raise ValueError("User ID and trip ID are required.")
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not configured.")
+
+    with psycopg.connect(
+        database_url,
+        connect_timeout=10,
+        row_factory=dict_row,
+    ) as conn:
+        with conn.cursor() as cursor:
+            # Verify ownership and delete the trip atomically.
+            cursor.execute(
+                """
+                DELETE FROM trips
+                WHERE id = %s AND user_id = %s
+                RETURNING id, name;
+                """,
+                (trip_id, user_id),
+            )
+
+            return cursor.fetchone()

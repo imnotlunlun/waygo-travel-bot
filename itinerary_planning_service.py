@@ -23,7 +23,7 @@ def plan_trip_walking_route(user_id, trip_id, start_location):
     if not selected_pois:
         return {
             "status": "no_pois",
-            "message": "行程尚未加入景點，請先選擇景點。",
+            "message": "行程尚未加入景點，請先為行程新增景點。",
         }
 
     if len(selected_pois) > MAX_POIS:

@@ -38,9 +38,13 @@ def get_conversation_state(user_id):
 def set_conversation_state(user_id, state):
     """Create or update a user's conversation state."""
 
-    if state not in ("idle", "awaiting_trip_name"):
+    if state not in (
+        "idle",
+        "awaiting_trip_name",
+        "awaiting_trip_location",
+    ):
         raise ValueError("Invalid conversation state.")
-
+    
     database_url = os.getenv("DATABASE_URL")
 
     if not database_url:

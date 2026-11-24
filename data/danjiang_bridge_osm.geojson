@@ -1,0 +1,30 @@
+{
+  "type": "FeatureCollection",
+  "generator": "overpass-turbo",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.",
+  "timestamp": "2026-11-24T11:22:16Z",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "relation/19563283",
+      "properties": {
+        "@id": "relation/19563283",
+        "name": "淡江大橋",
+        "name:zh": "淡江大橋",
+        "name:en": "Danjiang Bridge",
+        "tourism": "attraction",
+        "bridge": "viaduct",
+        "man_made": "bridge",
+        "type": "multipolygon",
+        "@geometry": "center"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          121.419382,
+          25.1794363
+        ]
+      }
+    }
+  ]
+}

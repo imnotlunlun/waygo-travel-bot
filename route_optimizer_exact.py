@@ -5,7 +5,7 @@ from itertools import permutations
 
 
 def optimize_route_exact(locations, time_matrix):
-    """Find the minimum-time route with a fixed start and open end."""
+    """Find the minimum-time route with a flexible start and end."""
 
     if not locations:
         raise ValueError("At least one location is required.")

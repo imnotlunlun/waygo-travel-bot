@@ -4,14 +4,13 @@
 from backend.repositories.trip_poi_repository import get_trip_pois
 from backend.services.route_matrix import build_walking_time_matrix
 from backend.algorithms.route_optimizer_exact import optimize_route_exact
-from backend.algorithms.route_optimizer_exact import optimize_route_exact
 
 
 MAX_POIS = 5
 
 
-def plan_trip_walking_route(user_id, trip_id, start_location):
-    """Optimize selected trip POIs from a specified starting point."""
+def plan_trip_walking_route(user_id, trip_id, start_location=None):
+    """Optimize selected trip POIs with an optional starting location."""
 
     selected_pois = get_trip_pois(user_id, trip_id)
 
@@ -36,16 +35,28 @@ def plan_trip_walking_route(user_id, trip_id, start_location):
             ),
         }
 
-    locations = [
-        {
-            "id": start_location["id"],
-            "name": start_location["name"],
-            "latitude": float(start_location["latitude"]),
-            "longitude": float(start_location["longitude"]),
-        }
-    ]
+    locations = []
 
-    for poi in selected_pois[1:]:
+    # Add an optional fixed starting location.
+    if start_location is not None:
+        locations.append(
+            {
+                "id": start_location.get("id"),
+                "name": start_location["name"],
+                "latitude": float(start_location["latitude"]),
+                "longitude": float(start_location["longitude"]),
+            }
+        )
+
+    # Include all selected POIs without duplicating an existing start POI.
+    for poi in selected_pois:
+        if (
+            start_location is not None
+            and start_location.get("id") is not None
+            and poi["id"] == start_location["id"]
+        ):
+            continue
+
         locations.append(
             {
                 "id": poi["id"],
@@ -57,7 +68,7 @@ def plan_trip_walking_route(user_id, trip_id, start_location):
 
     time_matrix = build_walking_time_matrix(locations)
 
-    result = optimize_route_exact(locations, time_matrix)
+    result = optimize_route_exact(locations, time_matrix, fixed_start=start_location is not None,)
 
     return {
         "status": "success",

@@ -24,7 +24,37 @@ def save_optimized_itinerary(trip_id, ordered_locations, total_walking_minutes):
     if not ordered_locations:
         raise ValueError("An itinerary must contain at least one POI.")
 
-    poi_ids = [location["id"] for location in ordered_locations]
+    # Separate the optional external start from selected POIs.
+    start_location = None
+    poi_locations = ordered_locations
+
+    if ordered_locations[0].get("id") is None:
+        start_location = ordered_locations[0]
+        poi_locations = ordered_locations[1:]
+
+    if not poi_locations:
+        raise ValueError("An itinerary must contain at least one POI.")
+
+    poi_ids = [location["id"] for location in poi_locations]
+
+    if any(poi_id is None for poi_id in poi_ids):
+        raise ValueError("Only the starting location may have no POI ID.")
+
+    # Prepare optional starting location fields.
+    start_latitude = None
+    start_longitude = None
+    start_name = None
+
+    if start_location is not None:
+        start_latitude = float(start_location["latitude"])
+        start_longitude = float(start_location["longitude"])
+        start_name = start_location.get("name") or "指定出發位置"
+
+        if not (
+            -90 <= start_latitude <= 90
+            and -180 <= start_longitude <= 180
+        ):
+            raise ValueError("Invalid starting coordinates.")
 
     if len(poi_ids) != len(set(poi_ids)):
         raise ValueError("Duplicate POIs are not allowed.")
@@ -77,12 +107,22 @@ def save_optimized_itinerary(trip_id, ordered_locations, total_walking_minutes):
                     trip_id,
                     version_number,
                     status,
-                    total_walking_minutes
+                    total_walking_minutes,
+                    start_latitude,
+                    start_longitude,
+                    start_name
                 )
-                VALUES (%s, %s, 'current', %s)
+                VALUES (%s, %s, 'current', %s, %s, %s, %s)
                 RETURNING id
                 """,
-                (trip_id, next_version, total_walking_minutes),
+                (
+                    trip_id,
+                    next_version,
+                    total_walking_minutes,
+                    start_latitude,
+                    start_longitude,
+                    start_name,
+                ),
             )
 
             itinerary_id = cursor.fetchone()[0]
@@ -122,7 +162,10 @@ def get_current_itinerary(trip_id):
                     p.id,
                     p.name,
                     p.latitude,
-                    p.longitude
+                    p.longitude,
+                    i.start_latitude,
+                    i.start_longitude,
+                    i.start_name
                 FROM itineraries AS i
                 JOIN itinerary_items AS ii
                     ON ii.itinerary_id = i.id
@@ -140,19 +183,35 @@ def get_current_itinerary(trip_id):
     if not rows:
         return None
 
+    # Build the ordered POI list.
+    ordered_locations = [
+        {
+            "stop_order": row[3],
+            "id": row[4],
+            "name": row[5],
+            "latitude": row[6],
+            "longitude": row[7],
+        }
+        for row in rows
+    ]
+
+    # Restore the optional external starting location.
+    if rows[0][8] is not None and rows[0][9] is not None:
+        ordered_locations.insert(
+            0,
+            {
+                "stop_order": 0,
+                "id": None,
+                "name": rows[0][10] or "指定出發位置",
+                "latitude": rows[0][8],
+                "longitude": rows[0][9],
+            },
+        )
+
     return {
         "itinerary_id": rows[0][0],
         "version_number": rows[0][1],
         "total_walking_minutes": rows[0][2],
-        "ordered_locations": [
-            {
-                "stop_order": row[3],
-                "id": row[4],
-                "name": row[5],
-                "latitude": row[6],
-                "longitude": row[7],
-            }
-            for row in rows
-        ],
+        "ordered_locations": ordered_locations,
     }
 

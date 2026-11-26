@@ -4,19 +4,26 @@
 from itertools import permutations
 
 
-def optimize_route_exact(locations, time_matrix):
-    """Find the minimum-time route with a flexible start and end."""
+def optimize_route_exact(locations, time_matrix, fixed_start=True):
+    """Find the minimum-time route with an optional fixed start."""
 
     if not locations:
         raise ValueError("At least one location is required.")
 
-    poi_indices = range(1, len(locations))
+    # Determine which locations can be reordered.
+    if fixed_start:
+        poi_indices = range(1, len(locations))
+    else:
+        poi_indices = range(len(locations))
 
     best_order = None
     best_minutes = float("inf")
 
     for order in permutations(poi_indices):
-        route_indices = (0,) + order
+        if fixed_start:
+            route_indices = (0,) + order
+        else:
+            route_indices = order
 
         total_minutes = sum(
             time_matrix[route_indices[i]][route_indices[i + 1]]

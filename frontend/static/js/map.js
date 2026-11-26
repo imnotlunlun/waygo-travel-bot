@@ -26,14 +26,19 @@
             .then(data => {
                 const bounds = [];
 
-                // Display POIs in optimized visit order.
-                data.ordered_locations.forEach((poi, index) => {
-                    // Create a red numbered marker.
+                // Display locations in optimized visit order.
+                data.ordered_locations.forEach((poi) => {
+                    // Distinguish the external start from regular POIs.
+                    const isStart = poi.stop_order === 0;
+                    const markerLabel = isStart ? "S" : poi.stop_order;
+                    const markerColor = isStart ? "#168A56" : "#E53935";
+
+                    // Create a marker based on the location type.
                     const markerIcon = L.divIcon({
                         className: "",
                         html: `
                             <div style="
-                                background: #E53935;
+                                background: ${markerColor};
                                 color: white;
                                 width: 34px;
                                 height: 34px;
@@ -45,7 +50,7 @@
                                 font-size: 16px;
                                 font-weight: bold;
                                 box-shadow: 0 2px 8px rgba(0,0,0,0.35);
-                            ">${index + 1}</div>
+                            ">${markerLabel}</div>
                         `,
                         iconSize: [40, 40],
                         iconAnchor: [20, 20]

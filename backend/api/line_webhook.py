@@ -21,6 +21,7 @@ from linebot.v3.messaging import (
 )
 from linebot.v3.webhooks import MessageEvent, TextMessageContent
 
+from backend.repositories.conversation_repository import get_pending_trip_id
 from backend.repositories.poi_repository import get_all_pois, get_nearby_pois
 from backend.repositories.user_repository import get_or_create_user
 from backend.repositories.trip_repository import (
@@ -40,6 +41,7 @@ from backend.repositories.trip_poi_repository import (
     add_poi_to_trip,
     get_trip_pois,
 )
+from backend.line_ui.route_flex import build_route_mode_flex
 from backend.line_ui.poi_flex import build_poi_flex
 from backend.line_ui.explore_flex import build_explore_category_flex
 from backend.config.poi_categories import POI_CATEGORIES
@@ -328,12 +330,20 @@ def run_route_planning(line_user_id, user_id, trip_id, trip_name, start_location
             )
 
 
-            route_lines = [
-                f"{index}. {location['name']}"
-                for index, location in enumerate(
-                    result["ordered_locations"]
-                )
-            ]
+            # Separate the external start from numbered POIs.
+            route_lines = []
+            poi_number = 1
+
+            for location in result["ordered_locations"]:
+                if location["id"] is None:
+                    route_lines.append(
+                        f"🚩 起點：{location['name']}"
+                    )
+                else:
+                    route_lines.append(
+                        f"{poi_number}. {location['name']}"
+                    )
+                    poi_number += 1
 
             message_text = (
                 f"🗺️ WAYGO 路線規劃完成！\n\n"
@@ -504,6 +514,66 @@ def handle_location_message(event):
         or not (-180 <= longitude <= 180)
     ):
         reply_text = "⚠️ 無法辨識位置資訊，請重新分享位置。"
+
+    elif line_user_id and state == "awaiting_route_start":
+        # Retrieve the trip associated with the pending route.
+        pending_trip_id = get_pending_trip_id(user_id)
+
+        trip = (
+            get_user_trip(user_id, pending_trip_id)
+            if pending_trip_id is not None
+            else None
+        )
+
+        if not trip:
+            set_conversation_state(user_id, "idle")
+            reply_text = "⚠️ 找不到對應行程，請重新選擇路線規劃方式。"
+
+        else:
+            selected_pois = get_trip_pois(user_id, pending_trip_id)
+
+            if selected_pois is None or len(selected_pois) < 2:
+                set_conversation_state(user_id, "idle")
+                reply_text = "請先新增至少 2 個景點。"
+
+            elif len(selected_pois) > 5:
+                set_conversation_state(user_id, "idle")
+                reply_text = "目前最多支援 5 個景點，請先調整景點數量。"
+
+            else:
+                # Create a coordinate-based starting location.
+                start_location = {
+                    "id": None,
+                    "name": "指定出發位置",
+                    "latitude": float(latitude),
+                    "longitude": float(longitude),
+                }
+
+                # Clear the pending location state.
+                set_conversation_state(user_id, "idle")
+
+                # Start fixed-start route optimization.
+                Thread(
+                    target=run_route_planning,
+                    args=(
+                        line_user_id,
+                        user_id,
+                        pending_trip_id,
+                        trip["name"],
+                        start_location,
+                    ),
+                    daemon=True,
+                ).start()
+
+                reply_text = (
+                    "🗺️ WAYGO 正在規劃路線！\n\n"
+                    f"📋 {trip['name']}\n"
+                    f"📍 已選景點：{len(selected_pois)} 個\n"
+                    "🚶 規劃模式：指定出發位置\n\n"
+                    "系統將從您指定的位置開始，"
+                    "安排最佳步行路線。\n\n"
+                    "完成後會傳送 LINE 訊息。"
+                )
 
     elif (
         line_user_id
@@ -869,34 +939,18 @@ def handle_message(event):
                         )
 
                     else:
-                        start_poi = selected_pois[0]
+                        # Display available route planning modes.
+                        flex_data = build_route_mode_flex(
+                            trip_id=active_trip["id"],
+                            trip_name=active_trip["name"],
+                            poi_count=len(selected_pois),
+                        )
 
-                        start_location = {
-                            "id": start_poi["id"],
-                            "name": start_poi["name"],
-                            "latitude": start_poi["latitude"],
-                            "longitude": start_poi["longitude"],
-                        }
-
-                        Thread(
-                            target=run_route_planning,
-                            args=(
-                                line_user_id,
-                                user_id,
-                                active_trip["id"],
-                                active_trip["name"],
-                                start_location,
+                        reply_message = FlexMessage(
+                            alt_text="WAYGO 路線規劃方式",
+                            contents=FlexContainer.from_dict(
+                                flex_data
                             ),
-                            daemon=True,
-                        ).start()
-
-                        reply_text = (
-                            "🗺️ WAYGO 正在規劃路線！\n\n"
-                            f"📋 {active_trip['name']}\n"
-                            f"📍 已選景點：{len(selected_pois)} 個\n\n"
-                            "系統正在計算建議順序，"
-                            "完成後會傳送 LINE 訊息。\n\n"
-                            "⚠️ 目前暫以第一個景點作為起點。"
                         )
 
             
@@ -1295,6 +1349,86 @@ def handle_postback(event):
                 "你的行程已保留，"
                 "可以點選「我的行程」繼續查看。"
             )
+
+        elif action == "plan_route":
+            trip_id_text = params.get("trip_id", [""])[0]
+            mode = params.get("mode", [""])[0]
+
+            try:
+                trip_id = int(trip_id_text)
+
+                if trip_id <= 0 or mode not in ("flexible", "fixed"):
+                    raise ValueError("Invalid route planning data.")
+
+            except (ValueError, TypeError):
+                reply_text = "無效的規劃資料，請重新操作。"
+
+            else:
+                # Resolve the user and verify trip ownership.
+                user_id = get_or_create_user(line_user_id)
+                trip = get_user_trip(user_id, trip_id)
+
+                if not trip:
+                    reply_text = "找不到行程，或沒有存取權限。"
+
+                else:
+                    selected_pois = get_trip_pois(user_id, trip_id)
+
+                    if selected_pois is None:
+                        reply_text = "無法讀取行程景點。"
+
+                    elif len(selected_pois) < 2:
+                        reply_text = "請先新增至少 2 個景點。"
+
+                    elif len(selected_pois) > 5:
+                        reply_text = "目前最多支援 5 個景點，請先調整景點數量。"
+
+                    elif mode == "flexible":
+                        # Clear the previous conversation state.
+                        set_conversation_state(user_id, "idle")
+
+                        # Start route optimization without a fixed start.
+                        Thread(
+                            target=run_route_planning,
+                            args=(
+                                line_user_id,
+                                user_id,
+                                trip_id,
+                                trip["name"],
+                                None,
+                            ),
+                            daemon=True,
+                        ).start()
+
+                        reply_text = (
+                            "🗺️ WAYGO 正在規劃路線！\n\n"
+                            f"📋 {trip['name']}\n"
+                            f"📍 已選景點：{len(selected_pois)} 個\n"
+                            "🚶 規劃模式：智慧最佳化\n\n"
+                            "系統將自動安排最佳起點、終點及景點順序，"
+                            "完成後會傳送 LINE 訊息。"
+                        )
+
+                    else:
+                        # Store the trip context for the selected start.
+                        set_conversation_state(
+                            user_id,
+                            "awaiting_route_start",
+                            pending_trip_id=trip_id,
+                        )
+
+                        reply_text = (
+                            "📍 請指定您的出發位置\n\n"
+                            f"📋 行程：{trip['name']}\n\n"
+                            "請點擊 LINE 聊天室左下方的「＋」，"
+                            "選擇「位置資訊」。\n\n"
+                            "您可以分享目前位置，"
+                            "也可以搜尋飯店、捷運站或移動地圖標記，"
+                            "選擇預計出發的位置。\n\n"
+                            "🚶 WAYGO 將從指定位置開始，"
+                            "為您安排最佳步行路線。\n\n"
+                            "若要取消，請選擇其他功能。"
+                        )
 
         elif action == "select_trip":
             trip_id_text = params.get("trip_id", [""])[0]

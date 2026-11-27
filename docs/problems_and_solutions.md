@@ -1,5 +1,7 @@
 # WAYGO Problems and Solutions
 
+> **Status note (2026-11-26):** Earlier sections describe the historical baseline. The latest Step 56B–56C update at the end of this file supersedes outdated implementation status; unverified items remain pending.
+
 ## Record Structure
 
 Each development issue is documented using:
@@ -760,3 +762,62 @@ Resolved.
 - **Cause:** Flexible mode and fixed external start both evaluate n! orders for n selected POIs.
 - **Planned Solution:** Benchmark exact search against Nearest Neighbor and 2-opt using identical matrices and constraints before choosing a hybrid threshold.
 - **Status:** Open; no higher limit or performance improvement verified.
+
+---
+
+## Step 56B–56C Follow-up — 2026-11-26
+
+- P-008/P-023: Dual modes and external start verified by user-reported LINE tests. Database trip 10 versions 4/5 showed previous flexible and current external-start records; all three selected POIs remained in itinerary items. Full authorization and database constraint tests remain pending.
+- P-019: Controlled synthetic same-matrix comparison completed; real-world comparative evaluation remains pending.
+- P-024: Hybrid optimizer and 15-POI limit implemented and tested; scalability beyond this limit is not established.
+
+## P-025 - Pending Trip Context
+
+- Problem: Location messages need the intended trip, not merely the active trip.
+- Solution: Store pending_trip_id for awaiting_route_start and validate ownership.
+- Verification: Normal fixed-start LINE workflow passed; stale-card/race tests pending.
+- Status: Resolved for tested workflow.
+
+## P-026 - Location Handler Misrouting
+
+- Problem: Sharing a route start opened POI exploration.
+- Cause: Missing awaiting_route_start branch in location handler.
+- Solution: Add dedicated branch before exploration.
+- Verification: 15-POI fixed-start LINE test passed without switching to exploration.
+- Status: Resolved.
+
+## P-027 - External Start Marker
+
+- Problem: External start requires a distinct marker and must not count as a POI.
+- Solution: Render stop_order 0 as S; number selected POIs separately.
+- Verification: User confirmed 15 POIs and S marker on map.
+- Status: Resolved for tested workflow.
+
+## P-028 - Sequential Pairwise Matrix Requests
+
+- Cause: One route request per directed off-diagonal pair.
+- Solution: Use distance matrix API and bounded blocks.
+- Verification: 16 × 16 live matrix passed; mock verified four blocks versus 240 theoretical pairwise calls.
+- Status: Resolved in matrix builder; P-020 segment retrieval remains open.
+
+## P-029 - Ineffective Matrix Cache
+
+- Cause: Each index pair was visited only once within the old builder.
+- Solution: Remove redundant local cache when replacing pairwise requests.
+- Verification: New matrix integration passed.
+- Status: Resolved in matrix builder.
+
+## P-030 - Incorrect File Replacement
+
+- Problem: ImportError for get_walking_route.
+- Cause: Matrix builder code accidentally replaced providers/route_service.py.
+- Solution: Restore route provider and update services/route_matrix.py instead.
+- Verification: Route provider import and 3 × 3 walking-time matrix passed.
+- Status: Resolved.
+
+## P-031 - Matrix API Request Limit
+
+- Problem: 16 × 16 request returned HTTP 400/error 150; limit reported as 100.
+- Solution: Sequential 8 × 8 blocks, global index mapping and completeness validation.
+- Verification: 256 cells returned in 5.186 seconds; mock mapping tests passed for 6, 10, 11, 15 and 16 locations.
+- Status: Resolved for tested inputs; public API policy and cross-block distance consistency remain pending.

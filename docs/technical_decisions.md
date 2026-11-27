@@ -1,5 +1,7 @@
 # WAYGO Technical Decisions
 
+> **Status note (2026-11-26):** Earlier sections describe the historical baseline. The latest Step 56B–56C update at the end of this file supersedes outdated implementation status; unverified items remain pending.
+
 ## TD-001 - Python
 
 ### Decision
@@ -304,3 +306,33 @@ Use Git and GitHub for source code version control.
 GitHub source code backups do not automatically
 include PostgreSQL database contents or local
 environment configuration.
+
+---
+
+## TD-017 - Dual Route Modes
+
+Support flexible start/end or a user-selected external fixed start with free end. The external start is not counted as a selected POI. Store its coordinates and name on the itinerary version, not as an itinerary item. Preserve current and previous versions.
+
+## TD-018 - Matrix-Based Greedy and 2-opt
+
+Use a shared directed time matrix. Try every start in flexible nearest-neighbor mode; use only the specified start in fixed mode. Recalculate the entire open-route cost for each 2-opt reversal because the matrix may be asymmetric. Improve the best greedy candidate; global optimality is not guaranteed.
+
+## TD-019 - Hybrid Optimization
+
+Use exact search for 2–9 selected POIs and greedy + 2-opt for 10–15 in the LINE workflow. Reject more than 15. Thresholds are provisional engineering choices supported by synthetic benchmarks and functional tests, not universal optimal thresholds.
+
+## TD-020 - Routed Distance Matrix
+
+Use Valhalla sources_to_targets for pedestrian distances and estimate walking time at 3.5 km/h. Do not substitute straight-line distances. Retain the individual route provider for other routing needs.
+
+## TD-021 - Sequential Matrix Batching
+
+Use a single request for up to 100 source-target pairs; otherwise split into blocks of at most 8 × 8 and merge directed cells using global offsets. Avoid parallel requests. A 16-location test completed in 5.186 seconds; mock tests verified four block calls and correct indices.
+
+## TD-022 - Provider Request Limit
+
+The tested endpoint returned HTTP 400, error 150, Exceeded max locations: 100.000000 for 16 × 16. A 10 × 10 request succeeded. Treat 100 pairs as the observed endpoint limit, not a universal Valhalla limit. Public-service usage policy remains unverified.
+
+## TD-023 - Centralized POI Limit
+
+Define MAX_POIS = 15 in route_optimizer_hybrid.py and import it through the planning service into the LINE webhook. Keep five-item display pagination independent. Update user-facing planning instructions accordingly.

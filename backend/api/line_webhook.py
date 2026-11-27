@@ -47,7 +47,10 @@ from backend.line_ui.explore_flex import build_explore_category_flex
 from backend.config.poi_categories import POI_CATEGORIES
 from backend.services.landmark_service import get_recommended_landmarks
 from backend.line_ui.landmark_flex import build_landmark_flex
-from backend.services.itinerary_planning_service import plan_trip_walking_route
+from backend.services.itinerary_planning_service import (
+    MAX_POIS,
+    plan_trip_walking_route,
+)
 from linebot.v3.webhooks import (
     MessageEvent,
     TextMessageContent,
@@ -179,7 +182,7 @@ def generate_reply(user_message):
         return (
              "🗺️ WAYGO 查看路線\n\n"
             "請先透過「我的行程」選擇想要規劃的行程，"
-            "並加入 2–5 個景點。\n\n"
+            f"並加入 2–{MAX_POIS} 個景點。\n\n"
             "完成後即可使用步行路線規劃功能。"
         )
 
@@ -237,8 +240,9 @@ def generate_reply(user_message):
             "4. 🗺️ 查看路線\n"
             "根據已選景點計算最佳化步行順序，"
             "並提供路線地圖。\n"
-            "目前支援 2–5 個景點，"
-            "以第一個加入的景點作為起點。\n\n"
+            f"目前支援 2–{MAX_POIS} 個景點。\n"
+            "可選擇自動最佳化路線，或指定出發位置，"
+            "由系統安排建議步行順序。\n\n"
 
             "5. 🔎 探索景點\n"
             "透過 LINE 分享想前往的旅遊位置，"
@@ -536,9 +540,12 @@ def handle_location_message(event):
                 set_conversation_state(user_id, "idle")
                 reply_text = "請先新增至少 2 個景點。"
 
-            elif len(selected_pois) > 5:
+            elif len(selected_pois) > MAX_POIS:
                 set_conversation_state(user_id, "idle")
-                reply_text = "目前最多支援 5 個景點，請先調整景點數量。"
+                reply_text = (
+                    f"目前最多支援 {MAX_POIS} 個景點，"
+                    "請先調整景點數量。"
+                )
 
             else:
                 # Create a coordinate-based starting location.
@@ -932,9 +939,9 @@ def handle_message(event):
                             "才能規劃步行路線。"
                         )
 
-                    elif len(selected_pois) > 5:
+                    elif len(selected_pois) > MAX_POIS:
                         reply_text = (
-                            "⚠️ 目前展示版最多支援 5 個景點，"
+                            f"目前最多支援 {MAX_POIS} 個景點，請先調整景點數量。"
                             "請先調整景點數量。"
                         )
 
@@ -1380,8 +1387,8 @@ def handle_postback(event):
                     elif len(selected_pois) < 2:
                         reply_text = "請先新增至少 2 個景點。"
 
-                    elif len(selected_pois) > 5:
-                        reply_text = "目前最多支援 5 個景點，請先調整景點數量。"
+                    elif len(selected_pois) > MAX_POIS:
+                        reply_text = f"目前最多支援 {MAX_POIS} 個景點，請先調整景點數量。"
 
                     elif mode == "flexible":
                         # Clear the previous conversation state.

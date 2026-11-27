@@ -1,4 +1,3 @@
-
 """Fetch pedestrian routes from the Valhalla routing service."""
 
 import requests
@@ -24,6 +23,7 @@ def get_walking_route(start_lat, start_lon, end_lat, end_lon):
         json=payload,
         timeout=30,
     )
+
     if not response.ok:
         print("Valhalla HTTP status:", response.status_code)
         print("Valhalla error details:", response.text)
@@ -36,4 +36,3 @@ def get_walking_route(start_lat, start_lon, end_lat, end_lon):
         "distance_km": summary["length"],
         "duration_minutes": round(summary["time"] / 60, 1),
     }
-

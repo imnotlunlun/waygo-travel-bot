@@ -1,5 +1,7 @@
 # WAYGO Development Log
 
+> **Status note (2026-11-26):** Earlier sections describe the historical baseline. The latest Step 56B–56C update at the end of this file supersedes outdated implementation status; unverified items remain pending.
+
 ## 1. Project Overview
 
 - Project Name: WAYGO
@@ -152,3 +154,21 @@ Greedy route test:
 - Expand Taipei and New Taipei POI coverage.
 - Conduct controlled algorithm comparison.
 - Prepare the final Project Report and flowcharts.
+
+---
+
+## 6. Steps 56B–56C — 2026-11-26
+
+- Implemented flexible start/end and optional external fixed start with free end.
+- Stored external start coordinates separately on itinerary versions; retained current and previous versions.
+- Added matrix-based nearest neighbor, 2-opt and hybrid optimization.
+- Replaced pairwise matrix requests with Valhalla distance matrices; converted distances at 3.5 km/h.
+- Implemented sequential matrix batching after HTTP 400/error 150 (100-pair limit).
+- Centralized MAX_POIS = 15; retained five-item LINE pagination and updated help text.
+- Verified 10-POI flexible and 15-POI external-start workflows through user-reported LINE and map acceptance tests (7/7 and 9/9).
+- Verified eight mocked planning-service cases, including rejection of 16 POIs before routing.
+- Step 56B GitHub backup observed: 95ccc05. Step 56C backup pending.
+
+### Next priorities
+
+Step 57: estimated POI visit duration; then segment distances, total trip duration, LINE presentation, actual walking geometry and opening hours. Earlier pending tasks remain pending unless explicitly verified below or in testing_results.md.

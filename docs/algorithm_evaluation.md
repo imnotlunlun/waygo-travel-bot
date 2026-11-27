@@ -1,5 +1,7 @@
 # WAYGO Algorithm Evaluation
 
+> **Status note (2026-11-26):** Earlier sections describe the historical baseline. The latest Step 56B–56C update at the end of this file supersedes outdated implementation status; unverified items remain pending.
+
 ## 1. Research Objective
 
 The objective of WAYGO's route optimization is
@@ -361,3 +363,53 @@ visiting orders for small-scale itineraries.
 Further controlled experiments are required
 before drawing conclusions about comparative
 performance, scalability, and route quality.
+
+---
+
+## 16. Steps 56B–56C Evaluation Update — 2026-11-26
+
+### Current implementation
+
+Flexible start/end and optional external fixed start/free end are implemented. LINE supports 2–15 selected POIs. The external start is excluded from the POI count. Exact search is used through nine POIs; greedy + 2-opt is used for 10–15. The objective is the sum of directed routed-distance-based walking times at 3.5 km/h, excluding visits and rest.
+
+| Component | File |
+|---|---|
+| Matrix greedy | backend/algorithms/route_optimizer_greedy.py |
+| 2-opt | backend/algorithms/route_optimizer_two_opt.py |
+| Combined heuristic | backend/algorithms/route_optimizer_heuristic.py |
+| Hybrid selection | backend/algorithms/route_optimizer_hybrid.py |
+| Matrix provider | backend/providers/matrix_service.py |
+
+For n total nodes, matrix nearest neighbor is O(n²) with a fixed start and O(n³) when trying every start. 2-opt recalculates directed open-path costs and accepts strictly improving reversals; one full candidate sweep is O(n³), with a variable number of sweeps. For p selected POIs, exact search evaluates p! orders in either flexible or external-fixed-start mode.
+
+### EXP-004/005 — Controlled synthetic comparison
+
+One asymmetric random matrix per size (seed 42+n, off-diagonal integer costs 3–40), flexible mode, identical matrix per algorithm. Times are elapsed algorithm milliseconds, not CPU time or API latency.
+
+| POIs | Exact cost | Greedy cost | Greedy + 2-opt cost | Exact ms | Greedy ms | Heuristic ms | Heuristic gap |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 19 | 19 | 19 | 0.070 | 0.029 | 0.041 | 0% |
+| 6 | 49 | 49 | 49 | 0.358 | 0.035 | 0.053 | 0% |
+| 7 | 53 | 53 | 53 | 2.528 | 0.038 | 0.061 | 0% |
+| 8 | 58 | 60 | 60 | 22.952 | 0.070 | 0.106 | 3.45% |
+| 9 | 68 | 91 | 91 | 233.758 | 0.080 | 0.133 | 33.82% |
+| 10 | — | 65 | 65 | — | 0.096 | 0.164 | — |
+| 12 | — | 91 | 91 | — | 0.132 | 0.241 | — |
+| 15 | — | 104 | 93 | — | 0.221 | 0.598 | — |
+
+At 15 POIs the heuristic improved greedy cost by 10.58%; exact cost was not measured. A separate asymmetric four-node test improved 25 to 11 (56%). Neither establishes typical real-world improvement. EXP-002/003 have synthetic dual-mode evidence; full regression remains pending. EXP-006 has initial scalability evidence. Original EXP-007/008 remain pending.
+
+### EXP-009 — Matrix API scalability
+
+| Locations | Matrix | Observed elapsed seconds | Result |
+|---:|---|---:|---|
+| 6 | 6 × 6 | 1.291 | PASS |
+| 10 | 10 × 10 | 1.279 | PASS |
+| 16 | 16 × 16 unbatched | — | FAIL (HTTP 400/error 150) |
+| 16 | 16 × 16 batched | 5.186 | PASS |
+
+Synthetic geographic coordinates, one measurement per case. Four sequential 8 × 8 blocks replace 240 theoretical off-diagonal pairwise requests at 16 locations (98.33% fewer requests by design, confirmed at block-call level with mocks). No measured old-versus-new latency comparison or production HTTP trace exists. Earlier EXP-006–008 labels used in chat for API cases are consolidated here under EXP-009 to preserve the original experiment registry.
+
+### Remaining limitations
+
+Heuristic global optimality is not guaranteed. Exact fallback for wholly infeasible matrices needs correction; the current provider rejects invalid cells. The fixed-start count assumes an external start. Real-world distance consistency, public API policy, repeated latency measurements and actual road geometry remain unverified. LINE acceptance passed for 10 flexible and 15 fixed-start POIs, but these tests do not measure optimality or full end-to-end latency.

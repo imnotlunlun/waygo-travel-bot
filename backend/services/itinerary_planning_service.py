@@ -3,10 +3,10 @@
 
 from backend.repositories.trip_poi_repository import get_trip_pois
 from backend.services.route_matrix import build_walking_time_matrix
-from backend.algorithms.route_optimizer_exact import optimize_route_exact
-
-
-MAX_POIS = 5
+from backend.algorithms.route_optimizer_hybrid import (
+    MAX_POIS,
+    optimize_route_hybrid,
+)
 
 
 def plan_trip_walking_route(user_id, trip_id, start_location=None):
@@ -68,7 +68,11 @@ def plan_trip_walking_route(user_id, trip_id, start_location=None):
 
     time_matrix = build_walking_time_matrix(locations)
 
-    result = optimize_route_exact(locations, time_matrix, fixed_start=start_location is not None,)
+    result = optimize_route_hybrid(
+        locations,
+        time_matrix,
+        fixed_start=start_location is not None,
+    )
 
     return {
         "status": "success",
@@ -76,4 +80,5 @@ def plan_trip_walking_route(user_id, trip_id, start_location=None):
         "ordered_locations": result["ordered_locations"],
         "total_walking_minutes": result["total_walking_minutes"],
         "time_source": "Valhalla pedestrian estimate",
+        "algorithm": result["algorithm"],
     }

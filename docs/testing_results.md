@@ -1,5 +1,7 @@
 # WAYGO Testing Results
 
+> **Status note (2026-11-26):** Earlier sections describe the historical baseline. The latest Step 56B–56C update at the end of this file supersedes outdated implementation status; unverified items remain pending.
+
 ## 1. Testing Objectives
 
 The testing process aims to verify:
@@ -543,3 +545,45 @@ Future testing records should include:
 
 Only executed and verified tests should
 be reported as successful.
+
+---
+
+## 13. Steps 56B–56C Test Evidence — 2026-11-26
+
+| ID | Test / evidence | Result |
+|---|---|---|
+| TEST-DB-004–008 | Trip 10 versions 4/5: flexible/external start persistence, current/previous retention, same three POIs, external start excluded from items | PASS (SQL output) |
+| TEST-DB-009 | Independent itinerary reconstruction command | PENDING |
+| TEST-ALG-007 | Dual-mode exact synthetic test: fixed 40 min, flexible 20 min | PASS |
+| TEST-ALG-008 | Matrix greedy fixed/flexible, cost 19 | PASS |
+| TEST-ALG-009 | Asymmetric 2-opt: 25 to 11 min | PASS |
+| TEST-ALG-010–012 | Hybrid thresholds, both modes, 5/9/10/15 accepted and 16 rejected | PASS (10 cases) |
+| TEST-API-005 | Batched 16 × 16 live matrix: 256 cells, 5.186 s | PASS |
+| TEST-API-006 | Mock block counts and global indices, 6/10/11/15/16 locations | PASS |
+| TEST-API-007 | Live 3 × 3 distance matrix and provider validation | PASS |
+| TEST-API-008 | Restored route import and walking-time matrix | PASS |
+| TEST-API-009 | Unbatched 16 × 16 request | FAIL: HTTP 400/error 150; subsequently mitigated |
+| TEST-SVC-001 | Hybrid planning service, 9/10/15/16 POIs in both modes | PASS (8 cases, mock) |
+| TEST-E2E-001–002 | 10-POI flexible LINE route and map | PASS (7/7 user-reported checks) |
+| TEST-E2E-003–005 | 15-POI fixed-start LINE route, location handling, map with S | PASS (9/9 user-reported checks) |
+
+The new TEST-API-007–009 identifiers avoid collisions with the original TEST-API-003–004 entries. Historical pending tests are not automatically marked passed.
+
+### Reproducible test commands
+
+- `python -m tests.test_greedy_route`
+- `python -m tests.test_two_opt`
+- `python -m tests.test_hybrid_route`
+- `python -m tests.benchmark_route_optimizers`
+- `python -m tests.test_matrix_batch`
+- `python -m tests.test_hybrid_planning_service`
+
+### Observed matrix results
+
+Distance matrix (km): [[0, 1.686, 1.276], [1.696, 0, 0.951], [1.251, 0.951, 0]]. Walking-time matrix (min): [[0, 28.9, 21.9], [29.1, 0, 16.3], [21.4, 16.3, 0]].
+
+Live synthetic-coordinate requests: 6 × 6 = 1.291 s; 10 × 10 = 1.279 s; unbatched 16 × 16 rejected; batched 16 × 16 = 5.186 s. Mock block counts: 1, 1, 4, 4, 4 respectively for 6, 10, 11, 15, 16 locations.
+
+### Remaining verification
+
+Full regression, authorization/race handling, unreachable-route behavior, real route geometry, actual production HTTP counts, public API policy, and distance consistency across routing methods remain pending. User-reported acceptance is not a production trace or independent database audit.

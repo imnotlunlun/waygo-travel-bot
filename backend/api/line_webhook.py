@@ -37,6 +37,7 @@ from backend.line_ui.trip_flex import (
     build_trip_pois_flex,
     build_delete_trip_confirm_flex,
 )
+from backend.line_ui.time_formatter import format_duration
 from backend.repositories.trip_poi_repository import (
     add_poi_to_trip,
     get_trip_pois,
@@ -320,6 +321,9 @@ def run_route_planning(line_user_id, user_id, trip_id, trip_name, start_location
                 trip_id=trip_id,
                 ordered_locations=result["ordered_locations"],
                 total_walking_minutes=result["total_walking_minutes"],
+                total_walking_distance_km=result["total_walking_distance_km"],
+                total_visit_minutes=result["total_visit_minutes"],
+                total_trip_minutes=result["total_trip_minutes"],
             )
 
             # Generate a temporary link to the saved itinerary map.
@@ -334,33 +338,65 @@ def run_route_planning(line_user_id, user_id, trip_id, trip_name, start_location
             )
 
 
-            # Separate the external start from numbered POIs.
+            # Build the detailed walking itinerary.
             route_lines = []
             poi_number = 1
 
-            for location in result["ordered_locations"]:
+            for index, location in enumerate(
+                result["ordered_locations"]
+            ):
+                # Display the walking segment before each stop.
+                if index > 0:
+                    distance = location["distance_from_previous_km"]
+                    walking_minutes = location[
+                        "walking_minutes_from_previous"
+                    ]
+
+                    route_lines.append(
+                        f"    ↓\n"
+                        f"    🚶 步行 {format_duration(walking_minutes)}\n"
+                        f"    📏 距離 {distance:.2f} km\n"
+                        f"    ↓"
+                    )
+
+                # Display the external starting location.
                 if location["id"] is None:
                     route_lines.append(
                         f"🚩 起點：{location['name']}"
                     )
+
+                # Display the POI and its estimated visit duration.
                 else:
                     route_lines.append(
-                        f"{poi_number}. {location['name']}"
+                        f"{poi_number}. {location['name']}\n"
+                        f"🕒 預估停留："
+                        f"{format_duration(location['visit_duration_minutes'])}"
                     )
                     poi_number += 1
 
+            # Build the final itinerary summary.
             message_text = (
                 f"🗺️ WAYGO 路線規劃完成！\n\n"
                 f"📋 {trip_name}\n\n"
-                f"📍 建議景點順序：\n"
-                + "\n".join(route_lines)
+                "📍 建議旅遊行程\n\n"
+                + "\n\n".join(route_lines)
                 + "\n\n"
-                + f"🚶 觀光步行預估時間："
-                f"{result['total_walking_minutes']} 分鐘\n"
-                "📏 步行速度：3.5 km/h\n\n"
-                "ℹ️ 根據道路路線距離估算，"
-                "不包含景點停留及休息時間。\n\n"
-                 "🗺️ 查看 WAYGO 互動地圖：\n"
+                "━━━━━━━━━━━━━━\n"
+                "📊 行程總計\n\n"
+                f"📍 旅遊景點：{poi_number - 1} 個\n"
+                f"📏 總步行距離："
+                f"{result['total_walking_distance_km']:.2f} km\n"
+                f"🚶 總步行時間："
+                f"{format_duration(result['total_walking_minutes'])}\n"
+                f"🕒 總停留時間："
+                f"{format_duration(result['total_visit_minutes'])}\n"
+                f"⏱️ 預估總旅遊時間："
+                f"{format_duration(result['total_trip_minutes'])}\n\n"
+                "━━━━━━━━━━━━━━\n\n"
+                "ℹ️ 步行時間以時速 3.5 km 估算。\n"
+                "景點停留時間依景點類型預估，"
+                "不包含額外休息及排隊時間。\n\n"
+                "🗺️ 查看 WAYGO 互動地圖：\n"
                 f"{map_url}"
             )
 

@@ -20,7 +20,23 @@ def mock_time_matrix(locations):
         for i in range(n)
     }
 
+def mock_walking_matrices(locations):
+    """Build mock distance and time matrices for integration tests."""
 
+    time_matrix = mock_time_matrix(locations)
+
+    distance_matrix = {
+        i: {
+            j: minutes * 3.5 / 60
+            for j, minutes in row.items()
+        }
+        for i, row in time_matrix.items()
+    }
+
+    return {
+        "distance_matrix": distance_matrix,
+        "time_matrix": time_matrix,
+    }
 def main():
 
     for poi_count in (9, 10, 15, 16):
@@ -54,8 +70,8 @@ def main():
                 "backend.services.itinerary_planning_service.get_trip_pois",
                 return_value=selected_pois,
             ), patch(
-                "backend.services.itinerary_planning_service.build_walking_time_matrix",
-                side_effect=mock_time_matrix,
+                "backend.services.itinerary_planning_service.build_walking_matrices",
+                side_effect=mock_walking_matrices,
             ) as mock_matrix:
 
                 result = plan_trip_walking_route(

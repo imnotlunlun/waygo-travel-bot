@@ -2,10 +2,15 @@
 """Plan a walking itinerary from a trip's selected POIs."""
 
 from backend.repositories.trip_poi_repository import get_trip_pois
-from backend.services.route_matrix import build_walking_time_matrix
+from backend.services.route_matrix import build_walking_matrices
+from backend.services.route_details_service import calculate_route_details
 from backend.algorithms.route_optimizer_hybrid import (
     MAX_POIS,
     optimize_route_hybrid,
+)
+from backend.services.visit_duration_service import (
+    get_visit_duration,
+    calculate_total_visit_minutes,
 )
 
 
@@ -63,10 +68,15 @@ def plan_trip_walking_route(user_id, trip_id, start_location=None):
                 "name": poi["name"],
                 "latitude": float(poi["latitude"]),
                 "longitude": float(poi["longitude"]),
+                "category": poi.get("category"),
             }
         )
 
-    time_matrix = build_walking_time_matrix(locations)
+    # Build distance and time matrices from the same provider result.
+    matrices = build_walking_matrices(locations)
+
+    distance_matrix = matrices["distance_matrix"]
+    time_matrix = matrices["time_matrix"]
 
     result = optimize_route_hybrid(
         locations,
@@ -74,11 +84,41 @@ def plan_trip_walking_route(user_id, trip_id, start_location=None):
         fixed_start=start_location is not None,
     )
 
+    # Calculate walking details for the optimized route.
+    route_details = calculate_route_details(
+        locations,
+        result["ordered_locations"],
+        distance_matrix,
+        time_matrix,
+    )
+
+    # Assign estimated visit durations to optimized locations.
+    for location in result["ordered_locations"]:
+        if location["id"] is None:
+            location["visit_duration_minutes"] = 0
+        else:
+            location["visit_duration_minutes"] = get_visit_duration(
+                location.get("category")
+            )
+
+    # Calculate total sightseeing and trip duration.
+    total_visit_minutes = calculate_total_visit_minutes(
+        result["ordered_locations"]
+    )
+
+    total_trip_minutes = round(
+        result["total_walking_minutes"] + total_visit_minutes,
+        1,
+    )
+
     return {
         "status": "success",
         "trip_id": trip_id,
         "ordered_locations": result["ordered_locations"],
+        "total_walking_distance_km": route_details["total_walking_distance_km"],
         "total_walking_minutes": result["total_walking_minutes"],
+        "total_visit_minutes": total_visit_minutes,
+        "total_trip_minutes": total_trip_minutes,
         "time_source": "Valhalla pedestrian estimate",
         "algorithm": result["algorithm"],
     }

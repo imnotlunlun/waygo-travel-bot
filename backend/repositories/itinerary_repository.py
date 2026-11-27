@@ -18,7 +18,14 @@ def get_database_connection():
     return psycopg.connect(database_url)
 
 
-def save_optimized_itinerary(trip_id, ordered_locations, total_walking_minutes):
+def save_optimized_itinerary(
+    trip_id,
+    ordered_locations,
+    total_walking_minutes,
+    total_walking_distance_km=None,
+    total_visit_minutes=None,
+    total_trip_minutes=None,
+):
     """Save an optimized itinerary and retain one previous version."""
 
     if not ordered_locations:
@@ -108,17 +115,26 @@ def save_optimized_itinerary(trip_id, ordered_locations, total_walking_minutes):
                     version_number,
                     status,
                     total_walking_minutes,
+                    total_walking_distance_km,
+                    total_visit_minutes,
+                    total_trip_minutes,
                     start_latitude,
                     start_longitude,
                     start_name
                 )
-                VALUES (%s, %s, 'current', %s, %s, %s, %s)
+                VALUES (
+                    %s, %s, 'current', %s, %s, %s,
+                    %s, %s, %s, %s
+                )
                 RETURNING id
                 """,
                 (
                     trip_id,
                     next_version,
                     total_walking_minutes,
+                    total_walking_distance_km,
+                    total_visit_minutes,
+                    total_trip_minutes,
                     start_latitude,
                     start_longitude,
                     start_name,
@@ -127,18 +143,30 @@ def save_optimized_itinerary(trip_id, ordered_locations, total_walking_minutes):
 
             itinerary_id = cursor.fetchone()[0]
 
-            # Save the optimized POI order.
-            for stop_order, poi_id in enumerate(poi_ids, start=1):
+            # Save the optimized POI order and travel details.
+            for stop_order, location in enumerate(
+                poi_locations, start=1
+            ):
                 cursor.execute(
                     """
                     INSERT INTO itinerary_items (
                         itinerary_id,
                         poi_id,
-                        stop_order
+                        stop_order,
+                        visit_duration_minutes,
+                        distance_from_previous_km,
+                        walking_minutes_from_previous
                     )
-                    VALUES (%s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s)
                     """,
-                    (itinerary_id, poi_id, stop_order),
+                    (
+                        itinerary_id,
+                        location["id"],
+                        stop_order,
+                        location.get("visit_duration_minutes"),
+                        location.get("distance_from_previous_km"),
+                        location.get("walking_minutes_from_previous"),
+                    ),
                 )
 
         # Commit all changes together.
@@ -165,7 +193,13 @@ def get_current_itinerary(trip_id):
                     p.longitude,
                     i.start_latitude,
                     i.start_longitude,
-                    i.start_name
+                    i.start_name,
+                    i.total_walking_distance_km,
+                    i.total_visit_minutes,
+                    i.total_trip_minutes,
+                    ii.visit_duration_minutes,
+                    ii.distance_from_previous_km,
+                    ii.walking_minutes_from_previous
                 FROM itineraries AS i
                 JOIN itinerary_items AS ii
                     ON ii.itinerary_id = i.id
@@ -191,6 +225,9 @@ def get_current_itinerary(trip_id):
             "name": row[5],
             "latitude": row[6],
             "longitude": row[7],
+            "visit_duration_minutes": row[14],
+            "distance_from_previous_km": row[15],
+            "walking_minutes_from_previous": row[16],
         }
         for row in rows
     ]
@@ -205,6 +242,9 @@ def get_current_itinerary(trip_id):
                 "name": rows[0][10] or "指定出發位置",
                 "latitude": rows[0][8],
                 "longitude": rows[0][9],
+                "visit_duration_minutes": 0,
+                "distance_from_previous_km": 0.0,
+                "walking_minutes_from_previous": 0.0,
             },
         )
 
@@ -212,6 +252,9 @@ def get_current_itinerary(trip_id):
         "itinerary_id": rows[0][0],
         "version_number": rows[0][1],
         "total_walking_minutes": rows[0][2],
+        "total_walking_distance_km": rows[0][11],
+        "total_visit_minutes": rows[0][12],
+        "total_trip_minutes": rows[0][13],
         "ordered_locations": ordered_locations,
     }
 

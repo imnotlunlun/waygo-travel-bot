@@ -4,6 +4,7 @@
 from backend.repositories.trip_poi_repository import get_trip_pois
 from backend.services.route_matrix import build_walking_matrices
 from backend.services.route_details_service import calculate_route_details
+from backend.services.route_geometry_service import build_route_geometry
 from backend.algorithms.route_optimizer_hybrid import (
     MAX_POIS,
     optimize_route_hybrid,
@@ -110,6 +111,28 @@ def plan_trip_walking_route(user_id, trip_id, start_location=None):
         result["total_walking_minutes"] + total_visit_minutes,
         1,
     )
+
+    # Assign stop orders consistent with itinerary storage.
+    ordered_locations = result["ordered_locations"]
+
+    first_stop_order = (
+        0 if ordered_locations[0]["id"] is None else 1
+    )
+
+    for index, location in enumerate(ordered_locations):
+        location["stop_order"] = first_stop_order + index
+        location["route_geometry"] = None
+
+    # Fetch and decode actual walking route geometry.
+    geometry_segments = build_route_geometry(
+        ordered_locations
+    )
+
+    # Attach each incoming route segment to its destination.
+    for index, segment in enumerate(geometry_segments):
+        ordered_locations[index + 1]["route_geometry"] = (
+            segment["coordinates"]
+        )
 
     return {
         "status": "success",

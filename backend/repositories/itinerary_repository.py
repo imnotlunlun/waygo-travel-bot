@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 import psycopg
+from psycopg.types.json import Jsonb
 from dotenv import load_dotenv
 
 
@@ -147,6 +148,9 @@ def save_optimized_itinerary(
             for stop_order, location in enumerate(
                 poi_locations, start=1
             ):
+                # Convert route coordinates into PostgreSQL JSONB.
+                geometry = location.get("route_geometry")
+
                 cursor.execute(
                     """
                     INSERT INTO itinerary_items (
@@ -155,9 +159,10 @@ def save_optimized_itinerary(
                         stop_order,
                         visit_duration_minutes,
                         distance_from_previous_km,
-                        walking_minutes_from_previous
+                        walking_minutes_from_previous,
+                        route_geometry
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         itinerary_id,
@@ -166,6 +171,7 @@ def save_optimized_itinerary(
                         location.get("visit_duration_minutes"),
                         location.get("distance_from_previous_km"),
                         location.get("walking_minutes_from_previous"),
+                        Jsonb(geometry) if geometry is not None else None,
                     ),
                 )
 
@@ -199,7 +205,9 @@ def get_current_itinerary(trip_id):
                     i.total_trip_minutes,
                     ii.visit_duration_minutes,
                     ii.distance_from_previous_km,
-                    ii.walking_minutes_from_previous
+                    ii.walking_minutes_from_previous,
+                    ii.route_geometry,
+                    p.category
                 FROM itineraries AS i
                 JOIN itinerary_items AS ii
                     ON ii.itinerary_id = i.id
@@ -228,6 +236,8 @@ def get_current_itinerary(trip_id):
             "visit_duration_minutes": row[14],
             "distance_from_previous_km": row[15],
             "walking_minutes_from_previous": row[16],
+            "route_geometry": row[17],
+            "category": row[18],
         }
         for row in rows
     ]
@@ -245,6 +255,8 @@ def get_current_itinerary(trip_id):
                 "visit_duration_minutes": 0,
                 "distance_from_previous_km": 0.0,
                 "walking_minutes_from_previous": 0.0,
+                "route_geometry": None,
+                "category": None,
             },
         )
 

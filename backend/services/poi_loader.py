@@ -82,12 +82,21 @@ def load_pois(data_file=None):
                 or "attraction"
             )
 
+        # Preserve the original OSM opening hours.
+        opening_hours = properties.get("opening_hours")
+
+        if isinstance(opening_hours, str):
+            opening_hours = opening_hours.strip() or None
+        else:
+            opening_hours = None
+
         pois.append({
             "id": str(poi_id),
             "name": name,
             "latitude": latitude,
             "longitude": longitude,
-            "category": category
+            "category": category,
+            "opening_hours": opening_hours
         })
 
     return pois

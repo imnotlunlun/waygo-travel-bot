@@ -44,9 +44,10 @@ def import_pois(data_file=None):
                         name,
                         latitude,
                         longitude,
-                        category
+                        category,
+                        opening_hours
                     )
-                    VALUES (%s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s)
                     ON CONFLICT (osm_id) DO NOTHING;
                     """,
                     (
@@ -55,6 +56,7 @@ def import_pois(data_file=None):
                         poi["latitude"],
                         poi["longitude"],
                         poi.get("category"),
+                        poi.get("opening_hours"),
                     ),
                 )
 

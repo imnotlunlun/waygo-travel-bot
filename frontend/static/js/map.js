@@ -402,6 +402,24 @@ function formatDistance(kilometers) {
     return `${distance.toFixed(2)} km`;
 }
 
+// Format opening hours for POI display.
+function formatOpeningHours(openingHours) {
+    if (
+        typeof openingHours !== "string" ||
+        openingHours.trim() === ""
+    ) {
+        return "營業時間未確認";
+    }
+
+    const value = openingHours.trim();
+
+    if (value === "24/7") {
+        return "24 小時開放";
+    }
+
+    return value;
+}
+
 // Build a popup for a POI or a specified starting location.
 function createPoiPopup(poi) {
     const isStart = poi.stop_order === 0;
@@ -463,6 +481,10 @@ function createPoiPopup(poi) {
         {
             label: "預計停留",
             value: formatDuration(poi.visit_duration_minutes)
+        },
+        {
+        label: "營業時間",
+        value: formatOpeningHours(poi.opening_hours)
         }
     ];
 

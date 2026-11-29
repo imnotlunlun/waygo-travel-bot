@@ -207,7 +207,8 @@ def get_current_itinerary(trip_id):
                     ii.distance_from_previous_km,
                     ii.walking_minutes_from_previous,
                     ii.route_geometry,
-                    p.category
+                    p.category,
+                    p.opening_hours
                 FROM itineraries AS i
                 JOIN itinerary_items AS ii
                     ON ii.itinerary_id = i.id
@@ -238,6 +239,7 @@ def get_current_itinerary(trip_id):
             "walking_minutes_from_previous": row[16],
             "route_geometry": row[17],
             "category": row[18],
+            "opening_hours": row[19],
         }
         for row in rows
     ]
@@ -257,6 +259,7 @@ def get_current_itinerary(trip_id):
                 "walking_minutes_from_previous": 0.0,
                 "route_geometry": None,
                 "category": None,
+                "opening_hours": None,
             },
         )
 

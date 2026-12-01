@@ -6,15 +6,15 @@ from backend.repositories.itinerary_repository import (
 )
 
 
-DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "processed"
 
 
 def main():
     opening_hours_by_id = {}
     conflicting_ids = set()
 
-    # Collect opening hours from all local GeoJSON files.
-    for data_file in sorted(DATA_DIR.glob("*.geojson")):
+    # Collect opening hours from the cleaned regional dataset.
+    for data_file in [DATA_DIR / "taipei_new_taipei_cleaned.geojson"]:
         for poi in load_pois(data_file):
             osm_id = poi["id"]
             opening_hours = poi["opening_hours"]

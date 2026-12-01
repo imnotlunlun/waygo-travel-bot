@@ -43,6 +43,41 @@ def get_all_pois():
 
             return cursor.fetchall()
 
+def get_pois_by_ids(poi_ids):
+    """Return POIs matching the specified database IDs."""
+
+    if not poi_ids:
+        return []
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError("DATABASE_URL is not configured.")
+
+    with psycopg.connect(
+        database_url,
+        connect_timeout=10,
+        row_factory=dict_row,
+    ) as conn:
+
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    id,
+                    osm_id,
+                    name,
+                    latitude,
+                    longitude,
+                    category
+                FROM pois
+                WHERE id = ANY(%s)
+                ORDER BY id;
+                """,
+                (list(poi_ids),),
+            )
+
+            return cursor.fetchall()
 
 def get_nearby_pois(
     latitude,

@@ -1,9 +1,14 @@
 import json
 from pathlib import Path
-
+from backend.config.poi_filter_config import get_travel_poi_category
 
 # Path to the local GeoJSON file
-DATA_FILE = Path(__file__).resolve().parents[2] / "data" / "raw" / "tamsui_osm.geojson"
+DATA_FILE = (
+    Path(__file__).resolve().parents[2]
+    / "data"
+    / "processed"
+    / "taipei_new_taipei_cleaned.geojson"
+)
 
 
 def load_pois(data_file=None):
@@ -66,23 +71,12 @@ def load_pois(data_file=None):
 
         seen_ids.add(poi_id)
 
-        # Read detailed cuisine tags from OSM.
-        cuisine = properties.get("cuisine", "").lower().split(";")
+        # Apply the unified travel POI classification.
+        category = get_travel_poi_category(properties)
 
-        # Prioritize specific beverage categories.
-        if "bubble_tea" in cuisine:
-            category = "bubble_tea"
-        else:
-            category = (
-                properties.get("tourism")
-                or properties.get("amenity")
-                or properties.get("shop")
-                or properties.get("historic")
-                or properties.get("leisure")
-                or "attraction"
-            )
+        if category is None:
+            continue
 
-        # Preserve the original OSM opening hours.
         opening_hours = properties.get("opening_hours")
 
         if isinstance(opening_hours, str):
@@ -96,7 +90,7 @@ def load_pois(data_file=None):
             "latitude": latitude,
             "longitude": longitude,
             "category": category,
-            "opening_hours": opening_hours
+            "opening_hours": opening_hours,
         })
 
     return pois

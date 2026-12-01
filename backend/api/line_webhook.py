@@ -443,6 +443,7 @@ def get_map_trip_itinerary(trip_id):
     """Return the saved itinerary for local testing."""
     from flask import jsonify, request
     from backend.repositories.itinerary_repository import get_current_itinerary
+    from backend.services.opening_hours_service import resolve_opening_hours
 
     app.logger.warning("Map API request remote_addr=%s", request.remote_addr)
 
@@ -488,6 +489,21 @@ def get_map_trip_itinerary(trip_id):
 
     if itinerary is None:
         return jsonify({"error": "No saved itinerary found"}), 404
+
+    # Resolve opening hours for map display only.
+    for location in itinerary["ordered_locations"]:
+
+        # Skip the external starting location.
+        if location["id"] is None:
+            continue
+
+        hours_info = resolve_opening_hours(
+            name=location.get("name"),
+            category=location.get("category"),
+            opening_hours=location.get("opening_hours"),
+        )
+
+        location.update(hours_info)
 
     return jsonify(itinerary)
 
@@ -1043,7 +1059,35 @@ def handle_postback(event):
         params = parse_qs(event.postback.data)
         action = params.get("action", [""])[0]
 
-        if action == "explore_landmark":
+        if action == "more_landmarks":
+            # Read and validate the requested page.
+            page_text = params.get("page", [""])[0]
+
+            try:
+                page = int(page_text)
+            except ValueError:
+                page = -1
+
+            if page < 0:
+                reply_text = "無效的推薦地標頁碼。"
+
+            else:
+                landmarks = get_recommended_landmarks()
+                flex_data = build_landmark_flex(
+                    landmarks,
+                    page=page,
+                )
+
+                if not flex_data:
+                    reply_text = "目前沒有更多推薦地標。"
+
+                else:
+                    reply_message = FlexMessage(
+                        alt_text=f"WAYGO 推薦地標｜第 {page + 1} 批",
+                        contents=FlexContainer.from_dict(flex_data),
+                    )
+
+        elif action == "explore_landmark":
             # Read the landmark coordinates.
             lat_text = params.get("lat", [""])[0]
             lon_text = params.get("lon", [""])[0]

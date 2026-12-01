@@ -345,7 +345,13 @@ const POI_CATEGORY_LABELS = {
     gallery: "藝術展館",
     attraction: "觀光景點",
     monument: "歷史紀念地標",
-    artwork: "公共藝術"
+    artwork: "公共藝術",
+    viewpoint: "觀景平台",
+    memorial: "歷史紀念物",
+    marketplace: "傳統市場",
+    garden: "花園",
+    zoo: "動物園",
+    theme_park: "主題樂園"
 };
 
 // Return a user-friendly POI category label.
@@ -473,6 +479,10 @@ function createPoiPopup(poi) {
         return container;
     }
 
+    // Identify the source of opening hours.
+    const isEstimated = poi.opening_hours_source === "estimated";
+    const isOsm = poi.opening_hours_source === "osm";
+
     const items = [
         {
             label: "景點類型",
@@ -483,10 +493,26 @@ function createPoiPopup(poi) {
             value: formatDuration(poi.visit_duration_minutes)
         },
         {
-        label: "營業時間",
-        value: formatOpeningHours(poi.opening_hours)
+            label: isEstimated ? "參考營業時間" : "營業時間",
+            value: formatOpeningHours(poi.opening_hours)
+        },
+        {
+            label: "資料來源",
+            value: isEstimated
+                ? "系統推估"
+                : isOsm
+                    ? "OpenStreetMap"
+                    : "尚未確認"
         }
     ];
+
+    // Clearly warn users when opening hours are estimated.
+    if (isEstimated) {
+        items.push({
+            label: "提醒",
+            value: "請以分店公告為準"
+        });
+    }
 
     items.forEach(item => {
         const row = document.createElement("div");

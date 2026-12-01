@@ -13,3 +13,12 @@ venv/
 
 # IDE settings
 .vscode/
+
+# Large OSM source datasets
+data/source/
+
+# Archived development files
+archive/
+
+# Generated raw OSM datasets
+data/raw/taipei_new_taipei_osm.geojson

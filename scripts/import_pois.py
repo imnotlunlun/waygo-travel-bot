@@ -31,36 +31,44 @@ def import_pois(data_file=None):
 
     imported_count = 0
 
+    # Prepare POI records for batch insertion.
+    records = [
+        (
+            str(poi["id"]),
+            poi["name"],
+            poi["latitude"],
+            poi["longitude"],
+            poi.get("category"),
+            poi.get("opening_hours"),
+        )
+        for poi in pois
+    ]
+
     with psycopg.connect(DATABASE_URL, connect_timeout=10) as conn:
         with conn.cursor() as cursor:
 
-            for poi in pois:
-                osm_id = str(poi["id"])
-
-                cursor.execute(
-                    """
-                    INSERT INTO pois (
-                        osm_id,
-                        name,
-                        latitude,
-                        longitude,
-                        category,
-                        opening_hours
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                    ON CONFLICT (osm_id) DO NOTHING;
-                    """,
-                    (
-                        osm_id,
-                        poi["name"],
-                        poi["latitude"],
-                        poi["longitude"],
-                        poi.get("category"),
-                        poi.get("opening_hours"),
-                    ),
+            # Insert POIs without overwriting existing records.
+            cursor.executemany(
+                """
+                INSERT INTO pois (
+                    osm_id,
+                    name,
+                    latitude,
+                    longitude,
+                    category,
+                    opening_hours
                 )
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (osm_id) DO NOTHING;
+                """,
+                records,
+            )
 
-                imported_count += cursor.rowcount
+            imported_count = cursor.rowcount
+
+    skipped_count = len(records) - imported_count
+
+    print(f"Existing attractions skipped: {skipped_count}")
 
     print(f"New attractions imported: {imported_count}")
     print("Import completed successfully!")

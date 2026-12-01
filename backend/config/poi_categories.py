@@ -12,7 +12,7 @@ POI_CATEGORIES = {
     },
     "shopping": {
         "label": "購物百貨",
-        "categories": ["mall", "department_store"],
+        "categories": ["mall", "department_store", "marketplace"],
     },
     "food": {
         "label": "美食餐廳",
@@ -20,14 +20,14 @@ POI_CATEGORIES = {
     },
     "culture": {
         "label": "博物館・藝文",
-        "categories": ["museum", "gallery"],
+        "categories": ["museum", "gallery",  "memorial"],
     },
     "nature": {
         "label": "自然休閒",
-        "categories": ["park"],
+        "categories": ["park", "garden", "viewpoint"],
     },
     "sightseeing": {
         "label": "觀光景點",
-        "categories": ["attraction", "monument"],
+        "categories": ["attraction", "monument", "monument", "zoo", "theme_park"],
     },
 }

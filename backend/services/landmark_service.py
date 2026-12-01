@@ -1,14 +1,19 @@
 """Load curated landmark data for WAYGO."""
 
 from backend.config.landmark_config import RECOMMENDED_LANDMARKS
-from backend.repositories.poi_repository import get_all_pois
+from backend.repositories.poi_repository import get_pois_by_ids
 
 
 def get_recommended_landmarks():
     """Load recommended landmarks from the POI database."""
 
-    # Index existing POIs by their database IDs.
-    pois = get_all_pois()
+    # Fetch only the configured landmark POIs.
+    poi_ids = [
+        config["poi_id"]
+        for config in RECOMMENDED_LANDMARKS
+    ]
+
+    pois = get_pois_by_ids(poi_ids)
     poi_lookup = {poi["id"]: poi for poi in pois}
 
     landmarks = []
@@ -22,6 +27,9 @@ def get_recommended_landmarks():
 
         landmarks.append({
             **poi,
+            "display_name": config.get("display_name", poi["name"]),
+            "city": config.get("city", ""),
+            "district": config.get("district", ""),
             "description": config["description"],
         })
 

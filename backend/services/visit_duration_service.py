@@ -19,7 +19,9 @@ def calculate_total_visit_minutes(locations):
     """Calculate total visit time, excluding external start locations."""
 
     return sum(
-        get_visit_duration(location.get("category"))
+        location.get("visit_duration_minutes")
+        if location.get("visit_duration_minutes") is not None
+        else get_visit_duration(location.get("category"))
         for location in locations
         if location.get("id") is not None
     )

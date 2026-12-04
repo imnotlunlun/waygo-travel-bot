@@ -1,4 +1,3 @@
-
 """Plan a walking itinerary from a trip's selected POIs."""
 
 from backend.repositories.trip_poi_repository import get_trip_pois
@@ -70,6 +69,9 @@ def plan_trip_walking_route(user_id, trip_id, start_location=None):
                 "latitude": float(poi["latitude"]),
                 "longitude": float(poi["longitude"]),
                 "category": poi.get("category"),
+                "custom_visit_duration_minutes": poi.get(
+                    "custom_visit_duration_minutes"
+                ),
             }
         )
 
@@ -98,8 +100,11 @@ def plan_trip_walking_route(user_id, trip_id, start_location=None):
         if location["id"] is None:
             location["visit_duration_minutes"] = 0
         else:
-            location["visit_duration_minutes"] = get_visit_duration(
-                location.get("category")
+            custom_duration = location.get("custom_visit_duration_minutes")
+            location["visit_duration_minutes"] = (
+                custom_duration
+                if custom_duration is not None
+                else get_visit_duration(location.get("category"))
             )
 
     # Calculate total sightseeing and trip duration.

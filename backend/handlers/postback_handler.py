@@ -45,6 +45,7 @@ from backend.services.landmark_service import get_recommended_landmarks
 from backend.services.itinerary_planning_service import MAX_POIS
 from backend.services.route_planning_task import run_route_planning
 from backend.services.line_messaging_service import reply_to_line
+from backend.services.visit_duration_service import get_visit_duration
 
 def handle_postback(event, boundary_service):
     """Handle LINE Flex Message postback actions."""
@@ -435,6 +436,77 @@ def handle_postback(event, boundary_service):
                 "你的行程已保留，"
                 "可以點選「我的行程」繼續查看。"
             )
+
+        elif action == "edit_visit_duration":
+            trip_id_text = params.get("trip_id", [""])[0]
+            poi_id_text = params.get("poi_id", [""])[0]
+
+            try:
+                trip_id = int(trip_id_text)
+                poi_id = int(poi_id_text)
+
+                if trip_id <= 0 or poi_id <= 0:
+                    raise ValueError("Invalid trip or POI ID.")
+
+            except (ValueError, TypeError):
+                reply_text = (
+                    "⚠️ 景點資料無效，請重新開啟「我的行程」。"
+                )
+
+            else:
+                user_id = get_or_create_user(line_user_id)
+                trip = get_user_trip(user_id, trip_id)
+                selected_pois = (
+                    get_trip_pois(user_id, trip_id)
+                    if trip
+                    else None
+                )
+                selected_poi = next(
+                    (
+                        poi
+                        for poi in (selected_pois or [])
+                        if poi["id"] == poi_id
+                    ),
+                    None,
+                )
+
+                if not trip or selected_poi is None:
+                    reply_text = (
+                        "⚠️ 找不到這個行程景點，"
+                        "或你沒有操作權限。請重新選擇行程。"
+                    )
+
+                else:
+                    set_conversation_state(
+                        user_id,
+                        "awaiting_visit_duration",
+                        pending_trip_id=trip_id,
+                        pending_poi_id=poi_id,
+                    )
+
+                    current_duration = selected_poi.get(
+                        "custom_visit_duration_minutes"
+                    )
+                    if current_duration is None:
+                        current_duration = get_visit_duration(
+                            selected_poi.get("category")
+                        )
+                        current_label = (
+                            f"目前使用類別預設：約 "
+                            f"{current_duration} 分鐘。"
+                        )
+                    else:
+                        current_label = (
+                            f"目前自訂時間：{current_duration} 分鐘。"
+                        )
+
+                    reply_text = (
+                        f"⏱️ 設定「{selected_poi['name']}」的停留時間\n\n"
+                        f"{current_label}\n\n"
+                        "請輸入 5–480 的整數分鐘數，例如：90。\n"
+                        "輸入「預設」可恢復類別預估時間；"
+                        "輸入「取消」可取消設定。"
+                    )
 
         elif action == "plan_route":
             trip_id_text = params.get("trip_id", [""])[0]

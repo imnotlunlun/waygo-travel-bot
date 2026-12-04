@@ -1,6 +1,6 @@
-
 """Build LINE Flex Message cards for WAYGO trips."""
 
+from backend.services.visit_duration_service import get_visit_duration
 
 def build_trip_flex(trips, offset=0, page_size=5):
     """Build a Flex Message carousel from saved trips."""
@@ -205,7 +205,7 @@ def build_delete_trip_confirm_flex(trip):
         },
     }
 
-def build_trip_pois_flex(trip, selected_pois):
+def build_trip_pois_flex(trip, selected_pois, notice=None):
     """Build a Flex Message showing selected POIs for a trip."""
 
     trip_name = str(trip["name"])
@@ -215,13 +215,42 @@ def build_trip_pois_flex(trip, selected_pois):
 
     if selected_pois:
         for index, poi in enumerate(selected_pois, start=1):
+            custom_duration = poi.get(
+                "custom_visit_duration_minutes"
+            )
+            displayed_duration = (
+                custom_duration
+                if custom_duration is not None
+                else get_visit_duration(poi.get("category"))
+            )
+            duration_label = (
+                f"自訂停留：{displayed_duration} 分鐘"
+                if custom_duration is not None
+                else f"預設停留：約 {displayed_duration} 分鐘"
+            )
+
             poi_contents.append(
                 {
                     "type": "text",
-                    "text": f"{index}. {poi['name']}",
+                    "text": (
+                        f"{index}. {poi['name']}\n"
+                        f"{duration_label}　✏️ 點選設定"
+                    ),
                     "size": "md",
                     "wrap": True,
                     "margin": "md",
+                    "action": {
+                        "type": "postback",
+                        "label": "設定停留時間",
+                        "data": (
+                            "action=edit_visit_duration"
+                            f"&trip_id={trip['id']}"
+                            f"&poi_id={poi['id']}"
+                        ),
+                        "displayText": (
+                            f"設定停留時間：{poi['name'][:30]}"
+                        ),
+                    },
                 }
             )
     else:
@@ -233,6 +262,18 @@ def build_trip_pois_flex(trip, selected_pois):
                 "color": "#888888",
                 "wrap": True,
             }
+        )
+
+    if notice:
+        poi_contents.insert(
+            0,
+            {
+                "type": "text",
+                "text": notice,
+                "size": "sm",
+                "color": "#31866A",
+                "wrap": True,
+            },
         )
 
     return {

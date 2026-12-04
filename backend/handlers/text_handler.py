@@ -11,17 +11,25 @@ from backend.repositories.user_repository import get_or_create_user
 from backend.repositories.trip_repository import (
     create_trip,
     get_user_trips,
+    get_user_trip,
     get_active_trip,
 )
 
 from backend.repositories.conversation_repository import (
     get_conversation_state,
+    get_pending_visit_duration_target,
     set_conversation_state,
 )
 
-from backend.repositories.trip_poi_repository import get_trip_pois
+from backend.repositories.trip_poi_repository import (
+    get_trip_pois,
+    set_trip_poi_visit_duration,
+)
 
-from backend.line_ui.trip_flex import build_trip_flex
+from backend.line_ui.trip_flex import (
+    build_trip_flex,
+    build_trip_pois_flex,
+)
 from backend.line_ui.landmark_flex import build_landmark_flex
 from backend.line_ui.route_flex import build_route_mode_flex
 from backend.line_ui.help_message import build_help_message
@@ -146,8 +154,109 @@ def handle_message(event):
                 "已取消目前操作。\n\n"
                 "請透過下方選單選擇其他功能。"
             )
+
+        # 4. Save or reset a selected POI's custom stay duration.
+        elif state == "awaiting_visit_duration" and user_message not in {
+            "推薦地標",
+            "探索景點",
+            "附近景點",
+            "附近推薦",
+            "臨時加景點",
+            "使用說明",
+            "查看行程景點",
+            "新增景點",
+            "選擇景點",
+            "查看路線",
+        }:
+            target = get_pending_visit_duration_target(user_id)
+
+            if target is None:
+                set_conversation_state(user_id, "idle")
+                reply_text = (
+                    "⚠️ 找不到待設定的景點，"
+                    "請重新開啟「我的行程」操作。"
+                )
+
+            else:
+                duration_minutes = None
+
+                if user_message != "預設":
+                    try:
+                        duration_minutes = int(user_message)
+                    except ValueError:
+                        duration_minutes = 0
+
+                    if not 5 <= duration_minutes <= 480:
+                        reply_text = (
+                            "請輸入 5–480 的整數分鐘數，例如：90。\n"
+                            "輸入「預設」恢復類別預估時間，"
+                            "或輸入「取消」結束設定。"
+                        )
+
+                if reply_text is None:
+                    updated = set_trip_poi_visit_duration(
+                        user_id,
+                        target["trip_id"],
+                        target["poi_id"],
+                        duration_minutes,
+                    )
+                    set_conversation_state(user_id, "idle")
+
+                    if not updated:
+                        reply_text = (
+                            "⚠️ 行程或景點已不存在，"
+                            "請重新選擇後再試。"
+                        )
+                    else:
+                        trip = get_user_trip(user_id, target["trip_id"])
+                        selected_pois = get_trip_pois(
+                            user_id,
+                            target["trip_id"],
+                        )
+
+                        if not trip or selected_pois is None:
+                            reply_text = (
+                                "✅ 停留時間已更新。"
+                                "請重新開啟「我的行程」查看最新資料。"
+                            )
+                        else:
+                            poi = next(
+                                (
+                                    item
+                                    for item in selected_pois
+                                    if item["id"] == target["poi_id"]
+                                ),
+                                None,
+                            )
+
+                            if duration_minutes is None:
+                                notice = (
+                                    f"✅「{poi['name']}」已恢復類別預設停留時間。"
+                                    if poi
+                                    else "✅ 已恢復類別預設停留時間。"
+                                )
+                            else:
+                                notice = (
+                                    f"✅「{poi['name']}」停留時間已設為 "
+                                    f"{duration_minutes} 分鐘。"
+                                    if poi
+                                    else (
+                                        "✅ 停留時間已更新為 "
+                                        f"{duration_minutes} 分鐘。"
+                                    )
+                                )
+
+                            flex_data = build_trip_pois_flex(
+                                trip,
+                                selected_pois,
+                                notice=notice,
+                            )
+                            reply_message = FlexMessage(
+                                alt_text="WAYGO 停留時間已更新",
+                                contents=FlexContainer.from_dict(flex_data),
+                            )
         
-        # 4. Process the trip name
+        # 5. Process the trip name
         elif user_message.startswith("建立行程 ") or (
             state == "awaiting_trip_name"
             and user_message not in {
@@ -204,7 +313,7 @@ def handle_message(event):
                     "尋找喜歡的旅遊景點。"
                 )
         
-        # 5. Handle other menu commands
+        # 6. Handle other menu commands
         else:
             if user_message == "推薦地標":
                 # Clear the previous conversation state.
